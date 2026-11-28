@@ -35,14 +35,14 @@ class StockController extends Controller
             }
             if ($overviewRes->successful() && is_array($overviewRes->json('data'))) {
                 $overview = $overviewRes->json('data');
-                $plants = is_array($overview['plants'] ?? null) ? $overview['plants'] : [];
+                $plants = $this->filterNonDeletedPlants(is_array($overview['plants'] ?? null) ? $overview['plants'] : []);
                 $stockSummary = is_array($overview['stock_summary'] ?? null) ? $overview['stock_summary'] : [];
             }
 
             if (count($plants) === 0) {
                 $plantsRes = BackendApi::get('/plants', ['per_page' => 50], $request, $auth['token']);
                 if ($plantsRes->successful() && is_array($plantsRes->json('data'))) {
-                    $plants = $plantsRes->json('data');
+                    $plants = $this->filterNonDeletedPlants($plantsRes->json('data'));
                 }
             }
 
@@ -59,7 +59,7 @@ class StockController extends Controller
                 $movements = $movRes->json('data');
             }
         } catch (\Throwable) {
-            $apiError = 'Tidak dapat terhubung ke server Backend API (port 8000).';
+            $apiError = 'Tidak dapat terhubung ke layanan server. Silakan coba lagi.';
         }
 
         $metrics = $this->computeMetrics($plants, $overview, $stocks, $stockSummary);
@@ -111,8 +111,8 @@ class StockController extends Controller
 
         return [
             'tanaman_value' => $totalLubang > 0 ? number_format($totalLubang, 0, ',', '.') : (string) count($plants),
-            'tanaman_unit' => $totalLubang > 0 ? 'Lubang Tanam' : 'Batch Aktif',
-            'tanaman_sub' => count($plants) . ' Batch aktif' . ($varietasCount > 0 ? " ({$varietasCount} varietas)" : ''),
+            'tanaman_unit' => $totalLubang > 0 ? 'Lubang Tanam' : 'Tanaman',
+            'tanaman_sub' => count($plants) . ' Tanaman aktif',
             'benih_value' => $this->formatQty($totalBibit),
             'benih_unit' => count($bibitItems) > 0 ? ($bibitItems[0]['satuan'] ?? 'biji') : 'biji',
             'benih_sub' => count($bibitItems) . ' jenis bibit' . ($lowBibitCount > 0 ? " • {$lowBibitCount} stok menipis" : ' • stok aman'),

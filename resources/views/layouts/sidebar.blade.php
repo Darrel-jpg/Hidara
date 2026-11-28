@@ -23,28 +23,34 @@
             </button>
         </div>
 
-        {{-- Decorative Pill Bar --}}
-        <div class="w-full h-2.5 bg-[#eaf1f8] rounded-full my-5" aria-hidden="true"></div>
-
         {{-- Navigation Menu --}}
-        <nav class="space-y-1">
+        <nav class="mt-7 space-y-1">
             {{-- 1. Dashboard --}}
             <a href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : '#' }}"
-               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-all duration-150 {{ $active === 'dashboard' ? 'bg-[#e8f8f1] text-[#147a46] font-semibold' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-normal' }}">
+               class="relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-all duration-150 {{ $active === 'dashboard' ? 'text-gray-900 font-semibold' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50 font-normal' }}">
+                @if($active === 'dashboard')
+                    <span class="absolute -left-6 top-1/2 -translate-y-1/2 w-1.5 h-8 rounded-r-full bg-[#147a46]" aria-hidden="true"></span>
+                @endif
                 <img src="/icons/icon_dashboard.png" alt="Dashboard" class="w-5 h-5 object-contain {{ $active === 'dashboard' ? '' : 'opacity-60' }}">
                 <span>Dashboard</span>
             </a>
 
             {{-- 2. Manajemen Akun Karyawan --}}
             <a href="{{ Route::has('admin.karyawan') ? route('admin.karyawan') : '#' }}"
-               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-all duration-150 {{ $active === 'karyawan' ? 'bg-[#e8f8f1] text-[#147a46] font-semibold' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-normal' }}">
+               class="relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-all duration-150 {{ $active === 'karyawan' ? 'text-gray-900 font-semibold' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50 font-normal' }}">
+                @if($active === 'karyawan')
+                    <span class="absolute -left-6 top-1/2 -translate-y-1/2 w-1.5 h-8 rounded-r-full bg-[#147a46]" aria-hidden="true"></span>
+                @endif
                 <img src="/icons/icon_users.png" alt="Manajemen Akun Karyawan" class="w-5 h-5 object-contain {{ $active === 'karyawan' ? '' : 'opacity-60' }}">
                 <span>Manajemen Akun</span>
             </a>
 
             {{-- 3. Manajemen Stok --}}
             <a href="{{ Route::has('admin.stok') ? route('admin.stok') : '/admin/stok' }}"
-               class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-all duration-150 {{ $active === 'stok' ? 'bg-[#e8f8f1] text-[#147a46] font-semibold' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50 font-normal' }}">
+               class="relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-all duration-150 {{ $active === 'stok' ? 'text-gray-900 font-semibold' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50 font-normal' }}">
+                @if($active === 'stok')
+                    <span class="absolute -left-6 top-1/2 -translate-y-1/2 w-1.5 h-8 rounded-r-full bg-[#147a46]" aria-hidden="true"></span>
+                @endif
                 <img src="/icons/icon_box.png" alt="Manajemen Stok" class="w-5 h-5 object-contain {{ $active === 'stok' ? '' : 'opacity-60' }}">
                 <span>Manajemen Stok</span>
             </a>
@@ -57,7 +63,7 @@
         <form method="POST" action="/logout" id="logoutForm">
             @csrf
             <button type="button"
-                    onclick="if(confirm('Apakah Anda yakin ingin keluar?')) { document.getElementById('logoutForm').submit(); }"
+                    onclick="if (window.hidaraConfirmLogout) { window.hidaraConfirmLogout('logoutForm'); }"
                     class="w-full bg-[#fff5f5] hover:bg-[#ffe3e3] border border-[#fed7d7] text-[#c53030] rounded-xl p-3 flex items-center justify-between text-[12.5px] font-medium transition cursor-pointer active:scale-98">
                 <div class="flex items-center gap-2.5">
                     <img src="/icons/icon_logout.png" alt="Logout" class="w-4 h-4 object-contain" style="filter: invert(24%) sepia(82%) saturate(2250%) hue-rotate(342deg) brightness(85%) contrast(93%);">

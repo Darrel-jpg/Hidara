@@ -1,31 +1,22 @@
 @extends('layouts.karyawan', ['active' => 'diagnosis'])
 
-@section('title', 'Diagnosis Citra Selada & Kesehatan')
+@section('title', 'Diagnosis Penyakit Selada & Kesehatan')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto pb-12">
     {{-- Header Section --}}
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
-            <h1 class="text-2xl sm:text-[26px] font-bold text-gray-900 tracking-tight">Diagnosis Citra Selada & Kesehatan</h1>
-            <p class="text-xs sm:text-sm text-gray-500 mt-1">Deteksi penyakit daun & analisis kondisi nutrisi otomatis dari foto tanaman</p>
+            <h1 class="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">Diagnosis Penyakit Selada</h1>
         </div>
-        <div class="flex items-center gap-2.5 flex-wrap">
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
             <button type="button"
                     onclick="exportDiagnosisCsv()"
-                    class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#eef4f8] hover:bg-[#e2edf5] text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer active:scale-95 border border-slate-200/70 shadow-2xs">
+                    class="inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-[#eef4f8] hover:bg-[#e2edf5] text-slate-700 text-xs sm:text-[13px] font-semibold transition cursor-pointer active:scale-95 border border-slate-200/70 shadow-2xs">
                 <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                 </svg>
-                <span>Export Laporan Diagnosis</span>
-            </button>
-            <button type="button"
-                    onclick="focusDiagnosisUpload()"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0e5f38] hover:bg-[#0b4e2e] text-white text-xs sm:text-sm font-semibold shadow-xs hover:shadow transition cursor-pointer active:scale-95">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
-                <span>Diagnosis Citra Baru</span>
+                <span>Unduh Laporan</span>
             </button>
         </div>
     </div>
@@ -33,243 +24,210 @@
     @if(!empty($apiError))
         <div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-800 flex items-center justify-between gap-3">
             <span>{{ $apiError }}</span>
-            <span class="font-semibold text-[11px] uppercase tracking-wider">Periksa Backend API</span>
+            <span class="font-semibold text-[11px] uppercase tracking-wider">Koneksi Terganggu</span>
         </div>
     @endif
 
     {{-- Main Two-Column Layout (Upload & Diagnosis Result) --}}
-    <div id="uploadCitraSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {{-- Left Column: Upload & Parameters (5 cols) --}}
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-gray-100 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
-            <div>
-                <h2 class="text-base font-bold text-gray-900 tracking-tight">Unggah Citra Kanopi & Parameter</h2>
-                <form id="svmForm" onsubmit="handleRunSvm(event)" class="mt-5 space-y-4">
-                    <div id="svmFormError" class="hidden rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"></div>
+    <div id="uploadCitraSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {{-- Left Column: Upload Foto Daun (5 cols) --}}
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-gray-100 p-5 sm:p-6 shadow-xs" data-scroll-reveal="left">
+            <h2 class="text-base font-bold text-gray-900 tracking-tight">Unggah Foto Daun</h2>
+            <form id="svmForm" onsubmit="handleRunSvm(event)" class="mt-4 space-y-4">
+                <div id="svmFormError" class="hidden rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"></div>
 
-                    {{-- Upload Drag & Drop Area --}}
-                    <div id="svmDropzone"
-                         class="border-2 border-dashed border-emerald-200/90 rounded-2xl p-5 bg-emerald-50/20 text-center hover:bg-emerald-50/40 transition cursor-pointer"
-                         onclick="document.getElementById('svmFileInput').click()">
-                        <div id="svmUploadPreviewWrap" class="hidden mb-3">
-                            <img id="svmUploadPreviewImg" src="/images/beds/bed_a01.jpg" alt="Preview Upload" class="w-28 h-28 mx-auto rounded-xl object-cover border border-emerald-200 shadow-2xs">
-                        </div>
-                        <div id="svmUploadIcon" class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-[#0e5f38] flex items-center justify-center">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-                            </svg>
-                        </div>
-                        <h3 id="svmUploadTitle" class="text-sm font-bold text-gray-900 mt-3">Pilih atau Seret Foto Kanopi Selada</h3>
-                        <p id="svmFileNameLabel" class="text-xs text-gray-500 mt-1">Format didukung: JPG, JPEG, PNG &bull; Ukuran Maks: 5 MB</p>
-                        <div class="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/60">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
-                            </svg>
-                            <span>Klik untuk memilih file foto dari perangkat Anda</span>
-                        </div>
-                        <input type="file" id="svmFileInput" class="hidden" accept=".jpg,.jpeg,.png" onchange="handleSvmImageUploaded(event)">
-                    </div>
-
-                    {{-- Form Fields --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                        <div class="sm:col-span-7">
-                            <label class="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">Batch / Tanaman</label>
-                            <select id="svmBedeng" required class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38] transition cursor-pointer">
-                                @forelse($plants as $p)
-                                    <option value="{{ $p['id'] }}">
-                                        {{ $p['kode_tanaman'] }} — {{ $p['nama'] }}{{ !empty($p['varietas']) ? ' (' . $p['varietas'] . ')' : '' }}
-                                    </option>
-                                @empty
-                                    <option value="">Belum ada tanaman</option>
-                                @endforelse
-                            </select>
-                        </div>
-                        <div class="sm:col-span-5">
-                            <label class="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">Bagian Sampel</label>
-                            <select id="svmPlantPart" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38] transition cursor-pointer">
-                                <option value="daun">Daun</option>
-                                <option value="akar">Akar</option>
-                                <option value="seluruh_tanaman">Seluruh Tanaman</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">Waktu Pengambilan</label>
-                            <input type="text" id="svmTanggal" readonly value="" class="w-full px-3 py-2 bg-gray-100 border border-gray-200 rounded-xl text-xs text-gray-700">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">Petugas Lapangan</label>
-                            <div class="relative">
-                                <input type="text" id="svmPetugas" readonly value="{{ $currentUser['nama'] ?? ($currentUser['username'] ?? 'Staf') }}" class="w-full pl-3 pr-8 py-2 bg-gray-100 border border-gray-200 rounded-xl text-xs text-gray-700">
-                                <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-gray-400">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                                    </svg>
+                {{-- Upload / Camera Area --}}
+                <div id="svmDropzone"
+                     class="border-2 border-dashed border-emerald-200/90 rounded-2xl p-4 sm:p-5 bg-emerald-50/20 text-center hover:bg-emerald-50/40 transition cursor-pointer"
+                     onclick="openStoragePicker()">
+                    <div id="svmUploadPreviewWrap" class="hidden relative mb-3 rounded-xl overflow-hidden border border-emerald-200 shadow-2xs">
+                        <img id="svmUploadPreviewImg" src="/images/beds/bed_a01.jpg" alt="Pratinjau Foto Daun" class="w-full h-44 mx-auto object-cover block">
+                        <div id="svmScanOverlay" class="hidden absolute inset-0 bg-emerald-950/35 backdrop-blur-[1px] pointer-events-none">
+                            <div class="diag-scan-grid absolute inset-0"></div>
+                            <div class="diag-scan-line"></div>
+                            <div class="absolute inset-x-0 bottom-2.5 flex justify-center">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-950/75 text-emerald-300 text-[11px] font-semibold tracking-wide border border-emerald-400/30">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    Memindai daun...
                                 </span>
                             </div>
                         </div>
                     </div>
-
-                    <div>
-                        <label class="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">Catatan Gejala / Lapangan (Opsional)</label>
-                        <input type="text" id="svmCatatan" placeholder="Contoh: Tepi daun muda sedikit mengering..." class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38]">
+                    <div id="svmUploadIcon" class="w-12 h-12 mx-auto rounded-2xl bg-emerald-100 text-[#0e5f38] flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                            <circle cx="12" cy="13" r="3" stroke-width="2"/>
+                        </svg>
                     </div>
+                    <h3 id="svmUploadTitle" class="text-sm font-bold text-gray-900 mt-3">Ambil atau Pilih Foto Daun</h3>
+                    <p id="svmFileNameLabel" class="text-xs text-gray-500 mt-1">JPG atau PNG &bull; Maks. 5 MB</p>
 
-                    {{-- Pipeline Feature Extraction Checklist --}}
-                    <div class="p-4 bg-gray-50 rounded-xl border border-gray-100 space-y-2">
-                        <div class="text-[10.5px] font-bold text-emerald-800 uppercase tracking-wider">PIPELINE DIAGNOSIS CITRA (AI-2)</div>
-                        <div class="space-y-1.5 text-xs text-gray-600">
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                </svg>
-                                <span>Validasi Citra & Ekstraksi Warna Daun (HSV)</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                </svg>
-                                <span>Klasifikasi: Healthy, Tip Burn, Leaf Blight, Downy Mildew</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                </svg>
-                                <span>Pemetaan Basis Pengetahuan Penyakit & Nutrisi DB</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Action Buttons --}}
-                    <div class="pt-2 flex items-center gap-2.5">
+                    <div class="mt-4 grid grid-cols-2 gap-2" onclick="event.stopPropagation()">
                         <button type="button"
-                                onclick="resetSvmForm()"
-                                class="w-1/3 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition cursor-pointer">
-                            Reset Citra
-                        </button>
-                        <button type="submit"
-                                id="btnRunSvm"
-                                class="w-2/3 py-2.5 rounded-xl bg-[#0e5f38] hover:bg-[#0b4e2e] text-white text-xs font-semibold shadow-xs flex items-center justify-center gap-2 transition cursor-pointer active:scale-95">
-                            <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                onclick="openCameraPicker()"
+                                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#0e5f38] hover:bg-[#0b4e2e] text-white text-xs font-semibold transition cursor-pointer active:scale-95 shadow-2xs">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                <circle cx="12" cy="13" r="3" stroke-width="2"/>
                             </svg>
-                            <span>Jalankan Diagnosis & Simpan</span>
+                            <span>Buka Kamera</span>
+                        </button>
+                        <button type="button"
+                                onclick="openStoragePicker()"
+                                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-xs font-semibold transition cursor-pointer active:scale-95">
+                            <svg class="w-4 h-4 shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                            </svg>
+                            <span>Upload</span>
                         </button>
                     </div>
-                </form>
-            </div>
+                </div>
+
+                <input type="file" id="svmCameraInput" class="hidden" accept="image/*" capture="environment" onchange="handleSvmImageUploaded(event)">
+                <input type="file" id="svmFileInput" class="hidden" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onchange="handleSvmImageUploaded(event)">
+
+                {{-- Form Fields --}}
+                <div>
+                    <label for="svmBedeng" class="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">Tanaman</label>
+                    <select id="svmBedeng" required class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38] transition cursor-pointer">
+                        @forelse(($activePlants ?? $plants) as $p)
+                            @php
+                                $selNama = trim((string) ($p['nama'] ?? ''));
+                                $selKode = trim((string) ($p['kode_tanaman'] ?? ''));
+                                $selLabel = $selNama !== '' ? $selNama : (($selKode !== '' && stripos($selKode, 'demo') === false) ? $selKode : 'Selada');
+                            @endphp
+                            <option value="{{ $p['id'] }}">{{ $selLabel }}</option>
+                        @empty
+                            <option value="">Belum ada tanaman</option>
+                        @endforelse
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">Waktu Pengambilan</label>
+                    <input type="text" id="svmTanggal" readonly value="" class="w-full px-3 py-2 bg-gray-100 border border-gray-200 rounded-xl text-xs text-gray-700">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">Catatan Gejala (Opsional)</label>
+                    <input type="text" id="svmCatatan" placeholder="Contoh: Tepi daun muda sedikit mengering..." class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38]">
+                </div>
+
+                {{-- Action Buttons --}}
+                <div class="pt-1 flex items-center gap-2.5">
+                    <button type="button"
+                            onclick="resetSvmForm()"
+                            class="w-1/3 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition cursor-pointer">
+                        Reset Foto
+                    </button>
+                    <button type="submit"
+                            id="btnRunSvm"
+                            class="w-2/3 py-2.5 rounded-xl bg-[#0e5f38] hover:bg-[#0b4e2e] text-white text-xs font-semibold shadow-xs flex items-center justify-center gap-2 transition cursor-pointer active:scale-95">
+                        <span>Periksa &amp; Simpan</span>
+                    </button>
+                </div>
+            </form>
         </div>
 
-        {{-- Right Column: Diagnosis Results Panel (7 cols) --}}
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-gray-100 p-5 sm:p-6 shadow-xs space-y-5">
-            {{-- Header Result --}}
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-gray-100">
-                <div>
-                    <span id="diagResKicker" class="text-[10px] font-bold tracking-widest text-emerald-700 uppercase">HASIL DIAGNOSIS TERVERIFIKASI</span>
-                    <h2 id="diagResPlant" class="text-lg font-bold text-gray-900 tracking-tight">-</h2>
-                    <p id="diagResMeta" class="text-[11px] text-gray-400 mt-0.5">-</p>
+        {{-- Right Column: Simple & Modern Diagnosis Result Card (Desktop Only - Mobile uses Popup) --}}
+        <div class="hidden lg:block lg:col-span-7 bg-white rounded-2xl border border-gray-100 p-5 sm:p-6 shadow-xs" data-scroll-reveal="right">
+            {{-- Empty State --}}
+            <div id="diagEmptyState" class="py-12 px-4 text-center">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 text-[#0e5f38] flex items-center justify-center">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
                 </div>
-                <div id="diagResBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#e8f8f1] text-[#0e5f38] border border-[#d2f3e4] shadow-xs self-start sm:self-auto">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>MENUNGGU DATA</span>
-                </div>
+                <h2 class="mt-4 text-base font-bold text-gray-900 tracking-tight">Belum Ada Hasil Diagnosis</h2>
+                <p class="mt-1 text-xs text-gray-500 max-w-sm mx-auto">Ambil foto daun melalui kamera atau unggah dari penyimpanan untuk melihat kondisi tanaman.</p>
             </div>
 
-            {{-- Segmented Canopy Visual Preview with Overlays --}}
-            <div class="relative rounded-2xl overflow-hidden border border-emerald-950/20 bg-emerald-950 shadow-inner group">
-                <img id="diagResImage" src="/images/beds/bed_a01.jpg" onerror="this.onerror=null;this.src='/images/beds/bed_a01.jpg';" alt="Diagnosis Canopy Preview" class="w-full h-64 sm:h-72 object-cover opacity-90 group-hover:scale-102 transition duration-500">
-
-                {{-- Contours & Bounding Box SVGs Overlay --}}
-                <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 600 350">
-                    <rect x="80" y="50" width="440" height="240" fill="none" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.8"/>
-                    <circle cx="300" cy="170" r="110" fill="#10b981" fill-opacity="0.10" stroke="#34d399" stroke-width="2"/>
-                    <text id="diagOverlayClass" x="92" y="72" class="text-[11px] font-mono fill-emerald-300 font-bold">KELAS: -</text>
-                    <text id="diagOverlayConf" x="340" y="72" class="text-[11px] font-mono fill-cyan-300 font-bold">CONFIDENCE: -</text>
-                </svg>
-
-                {{-- Floating Top Badges --}}
-                <div class="absolute top-3 inset-x-3 flex items-center justify-between">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-bold bg-black/60 text-white backdrop-blur-md border border-white/20">
-                        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        <span id="diagBadgeModel">AI-2 CANOPY DIAGNOSIS</span>
-                    </span>
-                    <span id="diagBadgeVersion" class="px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-emerald-900/80 text-emerald-200 backdrop-blur-md border border-emerald-500/40">
-                        -
-                    </span>
+            {{-- Photo Scanning Animation State --}}
+            <div id="diagScanningState" class="hidden py-6 sm:py-8 px-2 text-center">
+                <div class="relative w-full max-w-sm mx-auto h-52 sm:h-56 rounded-2xl overflow-hidden border border-emerald-200 bg-gray-950 shadow-sm">
+                    <img id="diagScanPreviewImg" src="/images/beds/bed_a01.jpg" alt="Memindai Foto Daun" class="w-full h-full object-cover opacity-85">
+                    <div class="diag-scan-grid absolute inset-0"></div>
+                    <div class="absolute inset-0 bg-gradient-to-b from-emerald-950/25 via-transparent to-emerald-950/45 pointer-events-none"></div>
+                    <span class="absolute top-3 left-3 w-5 h-5 border-t-2 border-l-2 border-emerald-400 rounded-tl-md"></span>
+                    <span class="absolute top-3 right-3 w-5 h-5 border-t-2 border-r-2 border-emerald-400 rounded-tr-md"></span>
+                    <span class="absolute bottom-3 left-3 w-5 h-5 border-b-2 border-l-2 border-emerald-400 rounded-bl-md"></span>
+                    <span class="absolute bottom-3 right-3 w-5 h-5 border-b-2 border-r-2 border-emerald-400 rounded-br-md"></span>
+                    <div class="diag-scan-line"></div>
                 </div>
+                <div class="mt-5 inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-[#0e5f38]">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="diag-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-500"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-600"></span>
+                    </span>
+                    <span class="text-xs font-bold tracking-tight">Sedang Mendiagnosis Foto Daun...</span>
+                </div>
+                <p class="mt-2 text-xs text-gray-500 max-w-xs mx-auto">Memeriksa kondisi warna daun dan menyiapkan saran penanganan.</p>
+            </div>
 
-                {{-- Bottom Bar Over Image --}}
-                <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-4 flex items-center justify-between text-white">
-                    <div>
-                        <span class="text-[9.5px] font-bold tracking-wider uppercase text-emerald-400 block">KLASIFIKASI & BAGIAN TANAMAN</span>
-                        <span id="diagResSummaryTitle" class="text-sm sm:text-base font-extrabold tracking-tight">-</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="openActiveDiagnosisModal()" class="p-2 rounded-lg bg-white/20 hover:bg-white/30 text-white transition cursor-pointer backdrop-blur-xs" title="Lihat Detail Lengkap">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            {{-- Active Result Content --}}
+            <div id="diagResultContent" class="hidden space-y-5">
+                {{-- Hero Summary: Leaf Photo + Primary Status --}}
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4 pb-5 border-b border-gray-100">
+                    <button type="button"
+                            onclick="openActiveDiagnosisModal()"
+                            class="relative w-full sm:w-28 h-44 sm:h-28 rounded-2xl overflow-hidden bg-gray-100 border border-gray-200/80 shrink-0 group cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/30"
+                            title="Perbesar foto daun">
+                        <img id="diagResImage" src="/images/beds/bed_a01.jpg" onerror="this.onerror=null;this.src='/images/beds/bed_a01.jpg';" alt="Foto Daun" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <span class="absolute bottom-2 right-2 w-7 h-7 rounded-lg bg-black/55 text-white flex items-center justify-center backdrop-blur-xs opacity-90 group-hover:opacity-100 transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/>
                             </svg>
-                        </button>
+                        </span>
+                    </button>
+
+                    <div class="min-w-0 flex-1 space-y-2">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div id="diagResBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#e8f8f1] text-[#0e5f38] border border-[#d2f3e4]">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                <span>Sehat</span>
+                            </div>
+                            <button type="button"
+                                    onclick="openActiveDiagnosisModal()"
+                                    class="text-xs font-semibold text-[#0e5f38] hover:text-[#0b4e2e] transition cursor-pointer">
+                                Detail Lengkap &rarr;
+                            </button>
+                        </div>
+                        <h2 id="diagResPlant" class="text-lg sm:text-xl font-bold text-gray-900 tracking-tight truncate">-</h2>
+                        <p id="diagResMeta" class="text-xs text-gray-500">-</p>
                     </div>
                 </div>
-            </div>
 
-            {{-- 4 Analysis Insight Cards (2x2 Grid) --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {{-- 1. Kondisi & Keterangan --}}
-                <div class="p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-emerald-200 transition">
-                    <div class="flex items-center gap-2 text-emerald-700">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                        </svg>
-                        <span class="text-xs font-bold text-gray-900">Kondisi Kanopi & Ringkasan</span>
+                {{-- Clean 2-Column Info --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="p-4 bg-[#f8fafc] rounded-2xl border border-gray-100">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 block">Kondisi Nutrisi</span>
+                        <div id="diagCardNutrition" class="text-xs sm:text-[13px] font-medium text-gray-800 mt-2 leading-relaxed">-</div>
                     </div>
-                    <p id="diagCardMorphology" class="text-[11px] text-gray-600 mt-1.5 leading-relaxed">-</p>
+
+                    <div class="p-4 bg-[#f8fafc] rounded-2xl border border-gray-100">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 block">Gejala &amp; Catatan</span>
+                        <div id="diagCardDisease" class="text-xs sm:text-[13px] font-medium text-gray-800 mt-2 leading-relaxed">-</div>
+                    </div>
                 </div>
 
-                {{-- 2. Analisis Status Nutrisi --}}
-                <div class="p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-cyan-200 transition">
-                    <div class="flex items-center gap-2 text-cyan-700">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
-                        </svg>
-                        <span class="text-xs font-bold text-gray-900">Analisis Status Nutrisi</span>
-                    </div>
-                    <p id="diagCardNutrition" class="text-[11px] text-gray-600 mt-1.5 leading-relaxed">-</p>
-                </div>
-
-                {{-- 3. Informasi Penyakit & Gejala --}}
-                <div class="p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-teal-200 transition">
-                    <div class="flex items-center gap-2 text-teal-700">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                        </svg>
-                        <span class="text-xs font-bold text-gray-900">Informasi Penyakit & Gejala</span>
-                    </div>
-                    <p id="diagCardDisease" class="text-[11px] text-gray-600 mt-1.5 leading-relaxed">-</p>
-                </div>
-
-                {{-- 4. Rekomendasi Tindakan --}}
-                <div class="p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-amber-200 transition">
-                    <div class="flex items-center gap-2 text-amber-700">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                {{-- Actionable Recommendation Callout --}}
+                <div id="diagRecBox" class="p-4 sm:p-5 rounded-2xl bg-emerald-50/60 border border-emerald-100">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-[#0e5f38] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
                         </svg>
-                        <span class="text-xs font-bold text-gray-900">Rekomendasi Penanganan</span>
+                        <span class="text-xs font-bold text-gray-900">Saran Penanganan</span>
                     </div>
-                    <p id="diagCardRecommendation" class="text-[11px] text-gray-600 mt-1.5 leading-relaxed">-</p>
+                    <div id="diagCardRecommendation" class="text-xs sm:text-[13px] text-gray-700 mt-2.5 leading-relaxed">-</div>
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- History Table Section: Riwayat Hasil Analisis Diagnosis Citra --}}
-    <div class="bg-white rounded-2xl border border-gray-100 p-5 sm:p-6 shadow-xs">
+    {{-- History Table Section: Riwayat Diagnosis --}}
+    <div class="bg-white rounded-2xl border border-gray-100 p-5 sm:p-6 shadow-xs" data-scroll-reveal>
         <div class="pb-4">
-            <h2 class="text-base sm:text-lg font-bold text-gray-900 tracking-tight">Riwayat Hasil Analisis Diagnosis Citra (`diagnosis_records`)</h2>
+            <h2 class="text-base font-bold text-gray-900 tracking-tight">Riwayat Diagnosis</h2>
         </div>
 
         {{-- Filters Bar --}}
@@ -283,47 +241,56 @@
                     </div>
                     <input type="text"
                            id="svmSearchInput"
-                           placeholder="Cari batch, kelas diagnosis, nutrisi..."
+                           placeholder="Cari tanaman, hasil diagnosis, nutrisi..."
                            class="w-full pl-10 pr-4 py-2 bg-[#f8fafc] border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38] transition">
                 </div>
 
-                <select id="svmBedengFilter"
-                        class="px-3 py-2 bg-[#f8fafc] border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38] transition cursor-pointer">
-                    <option value="">Semua Batch Tanaman</option>
-                    @foreach($plants as $p)
-                        <option value="{{ $p['id'] }}">{{ $p['kode_tanaman'] }} — {{ $p['nama'] }}</option>
-                    @endforeach
-                </select>
+                <div class="grid grid-cols-2 gap-2.5 sm:flex sm:items-center shrink-0">
+                    <select id="svmBedengFilter"
+                            class="w-full sm:w-auto min-w-0 px-3 py-2 bg-[#f8fafc] border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38] transition cursor-pointer">
+                        <option value="">Semua Tanaman</option>
+                        @foreach(($activePlants ?? $plants) as $p)
+                            @php
+                                $pNama = trim((string) ($p['nama'] ?? ''));
+                                $pKode = trim((string) ($p['kode_tanaman'] ?? ''));
+                                $pTxt = $pNama !== '' ? $pNama : (($pKode !== '' && stripos($pKode, 'demo') === false) ? $pKode : 'Selada');
+                            @endphp
+                            <option value="{{ $p['id'] }}">{{ $pTxt }}</option>
+                        @endforeach
+                    </select>
 
-                <select id="svmStatusFilter"
-                        class="px-3 py-2 bg-[#f8fafc] border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38] transition cursor-pointer">
-                    <option value="">Semua Kelas Diagnosis</option>
-                    <option value="Healthy">Healthy (Sehat)</option>
-                    <option value="Tip Burn">Tip Burn</option>
-                    <option value="Leaf Blight">Leaf Blight</option>
-                    <option value="Downy Mildew">Downy Mildew</option>
-                </select>
+                    <select id="svmStatusFilter"
+                            class="w-full sm:w-auto min-w-0 px-3 py-2 bg-[#f8fafc] border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38] transition cursor-pointer">
+                        <option value="">Semua Kondisi</option>
+                        <option value="Healthy">Sehat</option>
+                        <option value="Tip Burn">Ujung Daun Terbakar</option>
+                        <option value="Leaf Blight">Hawar Daun</option>
+                        <option value="Downy Mildew">Embun Bulu</option>
+                    </select>
+                </div>
             </div>
 
-            <div class="flex items-center gap-1.5 p-1 bg-gray-100 rounded-xl self-start sm:self-auto shrink-0">
-                <button type="button"
-                        id="tabSvmSemua"
-                        onclick="setSvmTab('semua')"
-                        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0e5f38] text-white shadow-xs transition cursor-pointer">
-                    Semua (0)
-                </button>
-                <button type="button"
-                        id="tabSvmPrima"
-                        onclick="setSvmTab('prima')"
-                        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-gray-600 hover:text-gray-900 transition cursor-pointer">
-                    Healthy / Sehat (0)
-                </button>
-                <button type="button"
-                        id="tabSvmNutrisi"
-                        onclick="setSvmTab('nutrisi')"
-                        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-gray-600 hover:text-gray-900 transition cursor-pointer">
-                    Terindikasi Masalah (0)
-                </button>
+            <div class="overflow-x-auto max-w-full no-scrollbar self-start sm:self-auto shrink-0">
+                <div class="inline-flex items-center gap-1.5 p-1 bg-gray-100 rounded-xl min-w-max">
+                    <button type="button"
+                            id="tabSvmSemua"
+                            onclick="setSvmTab('semua')"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0e5f38] text-white shadow-xs transition cursor-pointer">
+                        Semua (0)
+                    </button>
+                    <button type="button"
+                            id="tabSvmPrima"
+                            onclick="setSvmTab('prima')"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-gray-600 hover:text-gray-900 transition cursor-pointer">
+                        Sehat (0)
+                    </button>
+                    <button type="button"
+                            id="tabSvmNutrisi"
+                            onclick="setSvmTab('nutrisi')"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-gray-600 hover:text-gray-900 transition cursor-pointer">
+                        Bermasalah (0)
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -333,13 +300,13 @@
                 <table class="min-w-full text-left text-xs sm:text-sm">
                     <thead>
                         <tr class="border-b border-gray-100 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                            <th scope="col" class="py-3.5 pr-3">ID & TANGGAL DIAGNOSIS</th>
-                            <th scope="col" class="py-3.5 px-3">BATCH TANAMAN</th>
-                            <th scope="col" class="py-3.5 px-3">SAMPEL CITRA</th>
-                            <th scope="col" class="py-3.5 px-3">KLASIFIKASI & CONFIDENCE</th>
-                            <th scope="col" class="py-3.5 px-3">STATUS NUTRISI</th>
-                            <th scope="col" class="py-3.5 px-3">INDIKASI & PETUGAS</th>
-                            <th scope="col" class="py-3.5 pl-3 text-right">AKSI</th>
+                            <th scope="col" class="py-3.5 pr-3 whitespace-nowrap">TANGGAL</th>
+                            <th scope="col" class="py-3.5 px-4 min-w-[160px]">TANAMAN</th>
+                            <th scope="col" class="py-3.5 px-4 min-w-[110px]">FOTO</th>
+                            <th scope="col" class="py-3.5 px-4 min-w-[185px]">HASIL DIAGNOSIS</th>
+                            <th scope="col" class="py-3.5 px-3 whitespace-nowrap">NUTRISI</th>
+                            <th scope="col" class="py-3.5 px-3 w-36 max-w-[140px]">KETERANGAN</th>
+                            <th scope="col" class="py-3.5 pl-3 text-right whitespace-nowrap">AKSI</th>
                         </tr>
                     </thead>
                     <tbody id="svmTableBody" class="divide-y divide-gray-100 text-gray-700">
@@ -365,6 +332,37 @@
     </div>
 </div>
 
+{{-- Modal Kamera (Desktop / Browser Webcam) --}}
+<div id="diagCameraModal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="diagCameraTitle">
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity" onclick="closeCameraModal()"></div>
+    <div class="fixed inset-0 z-10 overflow-y-auto flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-gray-100 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                <h3 id="diagCameraTitle" class="text-base font-bold text-gray-900">Ambil Foto Daun</h3>
+                <button type="button" onclick="closeCameraModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition cursor-pointer" aria-label="Tutup kamera">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="relative rounded-xl overflow-hidden bg-gray-900 aspect-4/3 flex items-center justify-center">
+                <video id="diagCameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                <span id="diagCameraStatus" class="absolute inset-0 flex items-center justify-center text-xs text-white/80 bg-black/40">Menyiapkan kamera...</span>
+            </div>
+            <div class="flex items-center justify-end gap-2.5">
+                <button type="button" onclick="closeCameraModal()" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" id="btnCaptureCamera" onclick="captureCameraPhoto()" disabled class="px-4 py-2.5 rounded-xl bg-[#0e5f38] hover:bg-[#0b4e2e] text-white text-xs font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="12" cy="13" r="3" stroke-width="2"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                    </svg>
+                    <span>Ambil Foto</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- Detail Diagnosis Modal --}}
 <div id="diagDetailModal" class="fixed inset-0 z-50 hidden">
     <div class="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity" onclick="closeDiagDetailModal()"></div>
@@ -384,12 +382,104 @@
     </div>
 </div>
 
-{{-- Toast --}}
-<div id="diagToast" class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="bg-[#0e5f38] text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-xs sm:text-sm font-medium border border-emerald-400/30">
-        <span id="diagToastMessage">Berhasil.</span>
+{{-- Mobile Diagnosis Result Popup (Auto-shown after scan on < lg screens) --}}
+<div id="diagMobileResultModal" class="fixed inset-0 z-50 hidden lg:hidden" role="dialog" aria-modal="true" aria-labelledby="diagMobileResultTitle">
+    <div class="fixed inset-0 bg-black/45 backdrop-blur-xs transition-opacity" onclick="closeMobileResultPopup()"></div>
+    <div class="fixed inset-0 z-10 overflow-y-auto flex items-end sm:items-center justify-center p-3 sm:p-4">
+        <div id="diagMobileResultCard" class="diag-mobile-modal-enter bg-white rounded-3xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-gray-100 max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100 shrink-0 bg-white">
+                <h3 id="diagMobileResultTitle" class="text-base font-bold text-gray-900 truncate pr-3">Hasil Diagnosis Daun</h3>
+                <button type="button"
+                        id="btnCloseMobileResult"
+                        onclick="closeMobileResultPopup()"
+                        class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 active:scale-95 text-gray-600 hover:text-gray-900 flex items-center justify-center transition cursor-pointer shrink-0"
+                        aria-label="Tutup hasil diagnosis">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4">
+                <div class="space-y-3">
+                    <div id="diagMobileZoomViewport"
+                         style="touch-action: none;"
+                         class="relative w-full h-52 sm:h-56 rounded-2xl overflow-hidden bg-gray-950 border border-gray-200/80 select-none touch-none cursor-zoom-in">
+                        <img id="diagMobileImage"
+                             src="/images/beds/bed_a01.jpg"
+                             onerror="this.onerror=null;this.src='/images/beds/bed_a01.jpg';"
+                             alt="Foto Daun Terdiagnosis"
+                             draggable="false"
+                             class="w-full h-full object-contain origin-center will-change-transform pointer-events-none">
+                        <div class="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-1.5 py-1 rounded-full bg-gray-950/75 backdrop-blur-md border border-white/15 text-white shadow-lg" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+                            <button type="button" id="btnMobileZoomOut" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full hover:bg-white/15 active:scale-90 flex items-center justify-center transition cursor-pointer touch-manipulation disabled:opacity-35 disabled:cursor-not-allowed" aria-label="Perkecil gambar" title="Perkecil (Zoom Out)">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M5 12h14"/></svg>
+                            </button>
+                            <span id="diagMobileZoomPct" class="min-w-[40px] text-center text-[11px] font-semibold tabular-nums select-none">100%</span>
+                            <button type="button" id="btnMobileZoomIn" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full hover:bg-white/15 active:scale-90 flex items-center justify-center transition cursor-pointer touch-manipulation disabled:opacity-35 disabled:cursor-not-allowed" aria-label="Perbesar gambar" title="Perbesar (Zoom In)">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+                            </button>
+                            <button type="button" id="btnMobileZoomReset" class="hidden px-2 h-8 sm:h-7 rounded-full hover:bg-white/15 active:scale-95 text-[10.5px] font-semibold text-emerald-300 transition cursor-pointer touch-manipulation" aria-label="Reset ukuran gambar" title="Reset Zoom">
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <h4 id="diagMobilePlant" class="text-base font-bold text-gray-900 truncate">-</h4>
+                            <p id="diagMobileMeta" class="text-xs text-gray-500 mt-0.5">-</p>
+                        </div>
+                        <span id="diagMobileBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#e8f8f1] text-[#0e5f38] border border-[#d2f3e4]">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span>-</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="p-3.5 bg-[#f8fafc] rounded-2xl border border-gray-100">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 block">Kondisi Nutrisi</span>
+                        <div id="diagMobileNutrition" class="text-xs font-medium text-gray-800 mt-1.5 leading-relaxed">-</div>
+                    </div>
+
+                    <div class="p-3.5 bg-[#f8fafc] rounded-2xl border border-gray-100">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 block">Gejala &amp; Catatan</span>
+                        <div id="diagMobileDisease" class="text-xs font-medium text-gray-800 mt-1.5 leading-relaxed">-</div>
+                    </div>
+                </div>
+
+                <div id="diagMobileRecBox" class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-[#0e5f38] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                        <span class="text-xs font-bold text-gray-900">Saran Penanganan</span>
+                    </div>
+                    <div id="diagMobileRecommendation" class="text-xs text-gray-700 mt-2 leading-relaxed">-</div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
+
+{{-- Draggable AssistiveTouch-style Floating Icon to Re-open Diagnosis Result on Mobile --}}
+<button type="button"
+        id="diagMobileFab"
+        class="hidden lg:hidden fixed bottom-20 right-3 z-30 w-14 h-14 rounded-2xl bg-[#0e5f38]/90 hover:bg-[#0b4e2e] backdrop-blur-md text-white shadow-xl shadow-emerald-950/25 border border-white/30 ring-4 ring-emerald-950/10 flex items-center justify-center cursor-grab active:cursor-grabbing select-none touch-none"
+        aria-label="Lihat kembali hasil diagnosis"
+        title="Ketuk untuk melihat hasil diagnosis (geser ke sisi layar)">
+    <svg class="w-6 h-6 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+    </svg>
+</button>
+
+<div id="diagnosisInitialData"
+     class="hidden"
+     data-plants="{{ json_encode($plants ?? [], JSON_UNESCAPED_UNICODE) ?: '[]' }}"
+     data-diagnoses="{{ json_encode($diagnoses ?? [], JSON_UNESCAPED_UNICODE) ?: '[]' }}"
+     data-diseases="{{ json_encode($diseases ?? [], JSON_UNESCAPED_UNICODE) ?: '[]' }}"
+     data-nutrition="{{ json_encode($nutritionConditions ?? [], JSON_UNESCAPED_UNICODE) ?: '[]' }}"></div>
+
 @endsection
 
 @push('scripts')
@@ -401,15 +491,39 @@
     const BE_ORIGIN = `http://${apiHost}:8000`;
     const BE_API_URL = `${BE_ORIGIN}/api/v1`;
 
-    let plantsData = @json($plants ?? []);
-    let diagnosesData = @json($diagnoses ?? []);
-    const diseasesKb = @json($diseases ?? []);
-    const nutritionKb = @json($nutritionConditions ?? []);
+    const ACTIVE_STATUSES = ['pembibitan', 'pertumbuhan', 'siap_panen'];
+    const DELETED_STATUSES = ['deleted', 'dihapus', 'nonaktif', 'inactive'];
+
+    function isNonDeletedPlant(p) {
+        if (!p || p.deleted_at || p.is_deleted) return false;
+        if (Object.prototype.hasOwnProperty.call(p, 'is_active') && !p.is_active) return false;
+        const st = String(p.status || '').trim().toLowerCase();
+        return !DELETED_STATUSES.includes(st);
+    }
+
+    function isActivePlant(p) {
+        return isNonDeletedPlant(p) && ACTIVE_STATUSES.includes(p.status);
+    }
+
+    const initialDataEl = document.getElementById('diagnosisInitialData');
+    const readInitialJson = (key, fallback) => {
+        const raw = initialDataEl?.dataset?.[key];
+        if (!raw) return fallback;
+        try {
+            return JSON.parse(raw);
+        } catch (_) {
+            return fallback;
+        }
+    };
+
+    let plantsData = readInitialJson('plants', []).filter(isNonDeletedPlant);
+    let diagnosesData = readInitialJson('diagnoses', []);
+    const diseasesKb = readInitialJson('diseases', []);
+    const nutritionKb = readInitialJson('nutrition', []);
     let activeDiagnosis = diagnosesData[0] || null;
     let svmActiveTab = 'semua';
     let currentPage = 1;
     const perPage = 8;
-    let toastTimer;
 
     function getAuthCookie(name) {
         const prefix = `${name}=`;
@@ -466,6 +580,62 @@
             .replace(/'/g, '&#39;');
     }
 
+    function formatNumberedHtml(rawText, badgeClass = 'bg-emerald-100/80 text-[#0e5f38]') {
+        const text = String(rawText ?? '').trim();
+        if (!text || text === '-') {
+            return '<span class="leading-relaxed">-</span>';
+        }
+
+        const markerRegex = /(^|[\s\r\n:;])(\d{1,2})[.)]\s+(?=\S)/g;
+        const candidates = [];
+        let m;
+        while ((m = markerRegex.exec(text)) !== null) {
+            const num = parseInt(m[2], 10);
+            const rawStart = m.index;
+            const digitStart = m.index + m[1].length;
+            candidates.push({
+                num,
+                rawStart,
+                start: digitStart,
+                contentStart: m.index + m[0].length,
+            });
+        }
+
+        const seq = [];
+        for (const c of candidates) {
+            if (seq.length === 0) {
+                if (c.num === 1) seq.push(c);
+            } else if (c.num === seq[seq.length - 1].num + 1) {
+                seq.push(c);
+            }
+        }
+
+        if (seq.length >= 2 || (seq.length === 1 && (seq[0].start === 0 || text[seq[0].start - 1] === '\n'))) {
+            const intro = text.slice(0, seq[0].rawStart).trim();
+            const itemsHtml = seq.map((item, idx) => {
+                const end = idx + 1 < seq.length ? seq[idx + 1].rawStart : text.length;
+                const body = text.slice(item.contentStart, end).trim();
+                return `<li class="flex items-start gap-2.5"><span class="mt-0.5 inline-flex items-center justify-center w-5 h-5 rounded-md ${badgeClass} text-[11px] font-bold shrink-0">${item.num}</span><span class="leading-relaxed flex-1">${esc(body).replace(/\r?\n+/g, '<br>')}</span></li>`;
+            }).join('');
+
+            return `${intro ? `<p class="leading-relaxed mb-2">${esc(intro).replace(/\r?\n+/g, '<br>')}</p>` : ''}<ol class="space-y-2">${itemsHtml}</ol>`;
+        }
+
+        const lines = text.split(/\r?\n+/).map(l => l.trim()).filter(Boolean);
+        if (lines.length > 1 && lines.some(l => /^[-•*]\s+/.test(l))) {
+            return `<ul class="space-y-1.5">${lines.map(l => {
+                const cleaned = l.replace(/^[-•*]\s+/, '');
+                return `<li class="flex items-start gap-2"><span class="mt-2 w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span><span class="leading-relaxed flex-1">${esc(cleaned)}</span></li>`;
+            }).join('')}</ul>`;
+        }
+
+        if (lines.length > 1) {
+            return `<div class="space-y-1.5">${lines.map(l => `<p class="leading-relaxed">${esc(l)}</p>`).join('')}</div>`;
+        }
+
+        return `<p class="leading-relaxed">${esc(text)}</p>`;
+    }
+
     function fmtPct(conf) {
         const n = Number(conf);
         if (!Number.isFinite(n)) return '-';
@@ -494,20 +664,6 @@
         return '/images/beds/bed_a01.jpg';
     }
 
-    function showToast(msg) {
-        const t = document.getElementById('diagToast');
-        const m = document.getElementById('diagToastMessage');
-        if (!t || !m) return;
-        clearTimeout(toastTimer);
-        m.textContent = msg;
-        t.classList.remove('translate-y-20', 'opacity-0');
-        t.classList.add('translate-y-0', 'opacity-100');
-        toastTimer = setTimeout(() => {
-            t.classList.remove('translate-y-0', 'opacity-100');
-            t.classList.add('translate-y-20', 'opacity-0');
-        }, 3200);
-    }
-
     function classPill(label) {
         switch (label) {
             case 'Healthy':
@@ -523,78 +679,335 @@
         }
     }
 
-    function renderResultPanel(item) {
+    let selectedPhotoFile = null;
+    let cameraStream = null;
+
+    const DIAG_LABELS = {
+        'Healthy': 'Sehat',
+        'Tip Burn': 'Ujung Daun Terbakar',
+        'Leaf Blight': 'Hawar Daun',
+        'Downy Mildew': 'Embun Bulu',
+    };
+
+    function formatDiagLabel(label) {
+        return DIAG_LABELS[label] || String(label || '-');
+    }
+
+    function formatPlantName(itemOrPlant) {
+        if (!itemOrPlant) return 'Tanaman';
+        const nama = String(itemOrPlant.nama_tanaman || itemOrPlant.nama || '').trim();
+        if (nama) return nama;
+        const kode = String(itemOrPlant.kode_tanaman || '').trim();
+        return (kode && !/demo/i.test(kode)) ? kode : 'Selada';
+    }
+
+    let mobileResultDismissed = false;
+
+    const DESKTOP_VIEW_IDS = {
+        plant: 'diagResPlant',
+        meta: 'diagResMeta',
+        badge: 'diagResBadge',
+        image: 'diagResImage',
+        nutrition: 'diagCardNutrition',
+        disease: 'diagCardDisease',
+        recommendation: 'diagCardRecommendation',
+        recBox: 'diagRecBox',
+    };
+
+    const MOBILE_VIEW_IDS = {
+        plant: 'diagMobilePlant',
+        meta: 'diagMobileMeta',
+        badge: 'diagMobileBadge',
+        image: 'diagMobileImage',
+        nutrition: 'diagMobileNutrition',
+        disease: 'diagMobileDisease',
+        recommendation: 'diagMobileRecommendation',
+        recBox: 'diagMobileRecBox',
+    };
+
+    function extractDiagnosisFields(item) {
+        const isHealthy = item.kelas_diagnosis === 'Healthy';
+        const diagLabel = formatDiagLabel(item.kelas_diagnosis);
+        const nutRel = item.nutrition_condition_rel;
+        const disRel = item.disease_info_rel;
+
+        const nutText = (nutRel
+            ? `${nutRel.nama_kondisi}${nutRel.unsur_nutrisi ? ' (' + nutRel.unsur_nutrisi + ')' : ''}${nutRel.penanganan_awal ? '. ' + nutRel.penanganan_awal : ''}`
+            : (item.nutrient_condition || 'Normal')).trim();
+
+        const disText = (item.keterangan
+            || (disRel ? (disRel.gejala || disRel.deskripsi || '-') : null)
+            || item.disease_info
+            || (isHealthy ? 'Tidak ditemukan gejala penyakit.' : '-')).trim();
+
+        const recText = (item.rekomendasi || disRel?.penanganan_awal || 'Pertahankan pemeliharaan rutin.').trim();
+
+        return {
+            isHealthy,
+            diagLabel,
+            plantName: formatPlantName(item),
+            metaText: fmtDate(item.tanggal_diagnosis),
+            imageUrl: resolveImageUrl(item),
+            nutText,
+            disText,
+            recText,
+            statusBadgeCls: isHealthy
+                ? 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[#e8f8f1] text-[#0e5f38] border border-[#d2f3e4]'
+                : 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200',
+            dotCls: isHealthy ? 'bg-emerald-500' : 'bg-amber-500',
+            recBadgeCls: isHealthy ? 'bg-emerald-100 text-[#0e5f38]' : 'bg-amber-100 text-amber-800',
+        };
+    }
+
+    function applyDiagnosisView(ids, fields, recBoxBaseClass) {
+        const plantEl = document.getElementById(ids.plant);
+        const metaEl = document.getElementById(ids.meta);
+        const badgeEl = document.getElementById(ids.badge);
+        const imgEl = document.getElementById(ids.image);
+        const nutEl = document.getElementById(ids.nutrition);
+        const disEl = document.getElementById(ids.disease);
+        const recEl = document.getElementById(ids.recommendation);
+        const recBox = document.getElementById(ids.recBox);
+
+        if (plantEl) plantEl.textContent = fields.plantName;
+        if (metaEl) metaEl.textContent = fields.metaText;
+        if (badgeEl) {
+            badgeEl.className = fields.statusBadgeCls;
+            badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full ${fields.dotCls}"></span><span>${esc(fields.diagLabel)}</span>`;
+        }
+        if (imgEl) imgEl.src = fields.imageUrl;
+        if (nutEl) nutEl.innerHTML = formatNumberedHtml(fields.nutText, 'bg-gray-200/80 text-gray-700');
+        if (disEl) disEl.innerHTML = formatNumberedHtml(fields.disText, 'bg-gray-200/80 text-gray-700');
+        if (recEl) recEl.innerHTML = formatNumberedHtml(fields.recText, fields.recBadgeCls);
+        if (recBox) {
+            recBox.className = fields.isHealthy
+                ? `${recBoxBaseClass} bg-emerald-50/60 border border-emerald-100`
+                : `${recBoxBaseClass} bg-amber-50/70 border border-amber-200/70`;
+        }
+    }
+
+    const FAB_EDGE_MARGIN = 12;
+    let fabSnappedSide = 'right';
+    let fabHasCustomPos = false;
+    let fabStoredTop = null;
+
+    function applyFabEdgePosition(animate = false) {
+        const fab = document.getElementById('diagMobileFab');
+        if (!fab || fab.classList.contains('hidden') || !fabHasCustomPos) return;
+
+        const maxLeft = Math.max(FAB_EDGE_MARGIN, window.innerWidth - fab.offsetWidth - FAB_EDGE_MARGIN);
+        const maxTop = Math.max(FAB_EDGE_MARGIN, window.innerHeight - fab.offsetHeight - FAB_EDGE_MARGIN);
+        const targetLeft = fabSnappedSide === 'left' ? FAB_EDGE_MARGIN : maxLeft;
+        const safeTop = Math.min(Math.max(Number.isFinite(fabStoredTop) ? fabStoredTop : FAB_EDGE_MARGIN, FAB_EDGE_MARGIN), maxTop);
+        fabStoredTop = safeTop;
+
+        if (animate) {
+            fab.classList.add('diag-fab-snapping');
+            void fab.offsetWidth;
+        } else {
+            fab.classList.remove('diag-fab-snapping');
+        }
+
+        fab.style.right = 'auto';
+        fab.style.bottom = 'auto';
+        fab.style.left = `${targetLeft}px`;
+        fab.style.top = `${safeTop}px`;
+    }
+
+    function snapFabToNearestEdge(animate = true) {
+        const fab = document.getElementById('diagMobileFab');
+        if (!fab || fab.classList.contains('hidden')) return;
+
+        const rect = fab.getBoundingClientRect();
+        const centerX = rect.left + (rect.width / 2);
+        fabSnappedSide = centerX < (window.innerWidth / 2) ? 'left' : 'right';
+        fabHasCustomPos = true;
+        fabStoredTop = rect.top;
+
+        applyFabEdgePosition(animate);
+    }
+
+    function showMobileFab(visible) {
+        const fab = document.getElementById('diagMobileFab');
+        if (!fab) return;
+        if (!visible || !activeDiagnosis) {
+            fab.classList.add('hidden');
+            fab.classList.remove('diag-fab-enter', 'diag-fab-snapping');
+            return;
+        }
+        fab.classList.remove('hidden', 'diag-fab-enter', 'diag-fab-snapping');
+        applyFabEdgePosition(false);
+        void fab.offsetWidth;
+        fab.classList.add('diag-fab-enter');
+    }
+
+    window.openMobileResultPopup = function (item = activeDiagnosis) {
+        if (!item) return;
+        const fields = extractDiagnosisFields(item);
+        applyDiagnosisView(MOBILE_VIEW_IDS, fields, 'p-4 rounded-2xl');
+
+        mobileResultDismissed = false;
+        showMobileFab(false);
+
+        const modal = document.getElementById('diagMobileResultModal');
+        const card = document.getElementById('diagMobileResultCard');
+        if (modal) modal.classList.remove('hidden');
+        ensureMobileZoom()?.reset();
+        if (card) {
+            card.classList.remove('diag-mobile-modal-enter');
+            void card.offsetWidth;
+            card.classList.add('diag-mobile-modal-enter');
+        }
+    };
+
+    window.closeMobileResultPopup = function () {
+        document.getElementById('diagMobileResultModal')?.classList.add('hidden');
+        if (activeDiagnosis) {
+            mobileResultDismissed = true;
+            showMobileFab(true);
+        }
+    };
+
+    function initDraggableMobileFab() {
+        const fab = document.getElementById('diagMobileFab');
+        if (!fab) return;
+
+        let activePointerId = null;
+        let startClientX = 0;
+        let startClientY = 0;
+        let originLeft = 0;
+        let originTop = 0;
+        let dragged = false;
+
+        fab.addEventListener('pointerdown', e => {
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+            const rect = fab.getBoundingClientRect();
+            activePointerId = e.pointerId;
+            startClientX = e.clientX;
+            startClientY = e.clientY;
+            originLeft = rect.left;
+            originTop = rect.top;
+            dragged = false;
+
+            fab.classList.remove('diag-fab-enter', 'diag-fab-snapping');
+            try { fab.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+
+        fab.addEventListener('pointermove', e => {
+            if (e.pointerId !== activePointerId) return;
+            const dx = e.clientX - startClientX;
+            const dy = e.clientY - startClientY;
+
+            if (!dragged && Math.hypot(dx, dy) > 6) {
+                dragged = true;
+                fab.style.right = 'auto';
+                fab.style.bottom = 'auto';
+            }
+            if (!dragged) return;
+
+            const maxLeft = Math.max(FAB_EDGE_MARGIN, window.innerWidth - fab.offsetWidth - FAB_EDGE_MARGIN);
+            const maxTop = Math.max(FAB_EDGE_MARGIN, window.innerHeight - fab.offsetHeight - FAB_EDGE_MARGIN);
+            fab.style.left = `${Math.min(Math.max(originLeft + dx, FAB_EDGE_MARGIN), maxLeft)}px`;
+            fab.style.top = `${Math.min(Math.max(originTop + dy, FAB_EDGE_MARGIN), maxTop)}px`;
+        });
+
+        const releasePointer = (e, allowTapOpen) => {
+            if (e.pointerId !== activePointerId) return;
+            const wasDragged = dragged;
+            activePointerId = null;
+            dragged = false;
+            try {
+                if (fab.hasPointerCapture(e.pointerId)) fab.releasePointerCapture(e.pointerId);
+            } catch (_) {}
+
+            if (wasDragged) {
+                snapFabToNearestEdge(true);
+                return;
+            }
+            if (allowTapOpen) {
+                window.openMobileResultPopup();
+            } else if (fabHasCustomPos) {
+                applyFabEdgePosition(true);
+            }
+        };
+
+        fab.addEventListener('pointerup', e => releasePointer(e, true));
+        fab.addEventListener('pointercancel', e => releasePointer(e, false));
+
+        fab.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                window.openMobileResultPopup();
+            }
+        });
+
+        window.addEventListener('resize', () => applyFabEdgePosition(false));
+    }
+
+    function renderResultPanel(item, animateReveal = false) {
         activeDiagnosis = item || null;
-        const setEl = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+        const emptyEl = document.getElementById('diagEmptyState');
+        const scanEl = document.getElementById('diagScanningState');
+        const contentEl = document.getElementById('diagResultContent');
+
+        scanEl?.classList.add('hidden');
 
         if (!item) {
-            setEl('diagResPlant', 'Belum Ada Riwayat Diagnosis');
-            setEl('diagResMeta', 'Unggah foto daun selada di sebelah kiri lalu klik "Jalankan Diagnosis & Simpan".');
-            setEl('diagOverlayClass', 'KELAS: -');
-            setEl('diagOverlayConf', 'CONFIDENCE: -');
-            setEl('diagBadgeVersion', '-');
-            setEl('diagResSummaryTitle', 'Belum ada analisis tersimpan');
-            setEl('diagCardMorphology', '-');
-            setEl('diagCardNutrition', '-');
-            setEl('diagCardDisease', '-');
-            setEl('diagCardRecommendation', '-');
+            emptyEl?.classList.remove('hidden');
+            contentEl?.classList.add('hidden');
+            contentEl?.classList.remove('diag-result-enter');
+            mobileResultDismissed = false;
+            document.getElementById('diagMobileResultModal')?.classList.add('hidden');
+            showMobileFab(false);
             return;
         }
 
-        const isHealthy = item.kelas_diagnosis === 'Healthy';
-        const confStr = fmtPct(item.confidence);
-        const kode = item.kode_tanaman || `Plant #${item.plant_id}`;
-        const nama = item.nama_tanaman || 'Selada';
+        emptyEl?.classList.add('hidden');
+        contentEl?.classList.remove('hidden');
 
-        setEl('diagResPlant', `${kode} — ${nama}${item.varietas ? ' (' + item.varietas + ')' : ''}`);
-        setEl('diagResMeta', `#DIAG-${item.id} • ${fmtDate(item.tanggal_diagnosis)} • Oleh ${item.diagnosed_by_nama || 'Staf'}`);
-
-        const badgeEl = document.getElementById('diagResBadge');
-        if (badgeEl) {
-            badgeEl.className = isHealthy
-                ? 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#e8f8f1] text-[#0e5f38] border border-[#d2f3e4] shadow-xs self-start sm:self-auto'
-                : 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-50 text-amber-800 border border-amber-200 shadow-xs self-start sm:self-auto';
-            badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full ${isHealthy ? 'bg-emerald-500' : 'bg-amber-500'}"></span><span>${esc(String(item.kelas_diagnosis || '-').toUpperCase())} (${esc(confStr)})</span>`;
+        if (animateReveal && contentEl) {
+            contentEl.classList.remove('diag-result-enter');
+            void contentEl.offsetWidth;
+            contentEl.classList.add('diag-result-enter');
+        } else {
+            contentEl?.classList.remove('diag-result-enter');
         }
 
-        const imgEl = document.getElementById('diagResImage');
-        if (imgEl) imgEl.src = resolveImageUrl(item);
+        const fields = extractDiagnosisFields(item);
+        applyDiagnosisView(DESKTOP_VIEW_IDS, fields, 'p-4 sm:p-5 rounded-2xl');
 
-        setEl('diagOverlayClass', `KELAS: ${item.kelas_diagnosis || '-'}`);
-        setEl('diagOverlayConf', `CONFIDENCE: ${confStr}`);
-        setEl('diagBadgeModel', `${item.model || 'SVM'} CANOPY DIAGNOSIS`);
-        setEl('diagBadgeVersion', item.versi_model || 'hsv-color-heuristic-v1');
-        setEl('diagResSummaryTitle', `${item.diagnosis_result || item.kelas_diagnosis} • Bagian: ${String(item.plant_part || 'daun').replace(/_/g, ' ')}`);
+        const mobileModal = document.getElementById('diagMobileResultModal');
+        if (mobileModal && !mobileModal.classList.contains('hidden')) {
+            applyDiagnosisView(MOBILE_VIEW_IDS, fields, 'p-4 rounded-2xl');
+        }
+    }
 
-        const nutRel = item.nutrition_condition_rel;
-        const disRel = item.disease_info_rel;
-        const nutText = nutRel
-            ? `${nutRel.nama_kondisi}${nutRel.unsur_nutrisi ? ' (' + nutRel.unsur_nutrisi + ')' : ''}. ${nutRel.deskripsi || ''} ${nutRel.penanganan_awal || ''}`
-            : (item.nutrient_condition || 'Normal - tidak terdeteksi gangguan nutrisi.');
-        const disText = disRel
-            ? `${disRel.deskripsi || ''} ${disRel.gejala ? 'Gejala: ' + disRel.gejala : ''}`
-            : (item.disease_info || 'Tidak ada catatan penyakit.');
-        const recText = item.rekomendasi || disRel?.penanganan_awal || 'Pertahankan pemeliharaan rutin.';
-
-        setEl('diagCardMorphology', item.keterangan || `${item.diagnosis_result || item.kelas_diagnosis} terdeteksi dengan keyakinan ${confStr}.`);
-        setEl('diagCardNutrition', nutText.trim());
-        setEl('diagCardDisease', disText.trim());
-        setEl('diagCardRecommendation', recText.trim());
+    function displayPlantOption(p) {
+        return formatPlantName(p);
     }
 
     function populatePlantSelects() {
+        const activeList = plantsData.filter(isActivePlant);
         const formSel = document.getElementById('svmBedeng');
         const filterSel = document.getElementById('svmBedengFilter');
         if (formSel) {
             const cur = formSel.value;
-            formSel.innerHTML = plantsData.length
-                ? plantsData.map(p => `<option value="${p.id}" ${String(p.id) === String(cur) ? 'selected' : ''}>${esc(p.kode_tanaman)} — ${esc(p.nama)}${p.varietas ? ' (' + esc(p.varietas) + ')' : ''}</option>`).join('')
+            const hasCur = activeList.some(p => String(p.id) === String(cur));
+            formSel.innerHTML = activeList.length
+                ? activeList.map(p => `<option value="${p.id}" ${hasCur && String(p.id) === String(cur) ? 'selected' : ''}>${esc(displayPlantOption(p))}</option>`).join('')
                 : '<option value="">Belum ada tanaman</option>';
+            if (!hasCur && activeList.length > 0) {
+                formSel.value = String(activeList[0].id);
+            }
         }
         if (filterSel) {
             const cur = filterSel.value;
-            filterSel.innerHTML = '<option value="">Semua Batch Tanaman</option>' +
-                plantsData.map(p => `<option value="${p.id}" ${String(p.id) === String(cur) ? 'selected' : ''}>${esc(p.kode_tanaman)} — ${esc(p.nama)}</option>`).join('');
+            const hasCur = activeList.some(p => String(p.id) === String(cur));
+            filterSel.innerHTML = '<option value="">Semua Tanaman</option>' +
+                activeList.map(p => `<option value="${p.id}" ${hasCur && String(p.id) === String(cur) ? 'selected' : ''}>${esc(displayPlantOption(p))}</option>`).join('');
+            if (!hasCur) {
+                filterSel.value = '';
+            }
         }
     }
 
@@ -605,8 +1018,8 @@
         const tPrima = document.getElementById('tabSvmPrima');
         const tNutrisi = document.getElementById('tabSvmNutrisi');
         if (tSemua) tSemua.textContent = `Semua (${diagnosesData.length})`;
-        if (tPrima) tPrima.textContent = `Healthy / Sehat (${healthyCount})`;
-        if (tNutrisi) tNutrisi.textContent = `Terindikasi Masalah (${issueCount})`;
+        if (tPrima) tPrima.textContent = `Sehat (${healthyCount})`;
+        if (tNutrisi) tNutrisi.textContent = `Bermasalah (${issueCount})`;
     }
 
     function getFilteredDiagnoses() {
@@ -621,7 +1034,7 @@
             if (plantFilter && String(item.plant_id) !== String(plantFilter)) return false;
             if (classFilter && String(item.kelas_diagnosis) !== String(classFilter)) return false;
             if (q) {
-                const hay = `#diag-${item.id} ${item.kode_tanaman || ''} ${item.nama_tanaman || ''} ${item.kelas_diagnosis || ''} ${item.diagnosis_result || ''} ${item.nutrient_condition || ''} ${item.diagnosed_by_nama || ''}`.toLowerCase();
+                const hay = `${item.nama_tanaman || ''} ${formatDiagLabel(item.kelas_diagnosis)} ${item.kelas_diagnosis || ''} ${item.nutrient_condition || ''} ${item.keterangan || ''}`.toLowerCase();
                 if (!hay.includes(q)) return false;
             }
             return true;
@@ -652,34 +1065,29 @@
             tbody.innerHTML = items.map(item => {
                 const imgSrc = resolveImageUrl(item);
                 const nutName = item.nutrition_condition_rel?.nama_kondisi || item.nutrient_condition || 'Normal';
-                const nutUnsur = item.nutrition_condition_rel?.unsur_nutrisi || '-';
+                const diagLabel = formatDiagLabel(item.kelas_diagnosis);
+                const ketText = item.keterangan || diagLabel;
                 return `
                     <tr class="hover:bg-gray-50/70 transition group">
-                        <td class="py-4 pr-3">
-                            <div class="font-bold text-gray-900">#DIAG-${item.id}</div>
-                            <div class="text-[11px] text-gray-400 mt-0.5">${esc(fmtDate(item.tanggal_diagnosis))}</div>
+                        <td class="py-4 pr-3 whitespace-nowrap">
+                            <div class="font-medium text-gray-800 whitespace-nowrap">${esc(fmtDate(item.tanggal_diagnosis))}</div>
                         </td>
-                        <td class="py-4 px-3">
-                            <div class="font-bold text-gray-900">${esc(item.kode_tanaman || 'Plant #' + item.plant_id)}</div>
-                            <div class="text-[11px] text-gray-500 mt-0.5">${esc(item.nama_tanaman || 'Selada')} • ${esc(String(item.plant_part || 'daun').replace(/_/g, ' '))}</div>
+                        <td class="py-4 px-4 min-w-[160px]">
+                            <div class="font-bold text-gray-900 whitespace-nowrap">${esc(formatPlantName(item))}</div>
                         </td>
-                        <td class="py-4 px-3">
-                            <img src="${esc(imgSrc)}" onerror="this.onerror=null;this.src='/images/beds/bed_a01.jpg';" alt="Sampel" class="w-11 h-11 rounded-lg object-cover border border-gray-200 cursor-pointer" onclick="selectDiagnosisRow(${item.id})">
+                        <td class="py-4 px-4 min-w-[110px]">
+                            <img src="${esc(imgSrc)}" onerror="this.onerror=null;this.src='/images/beds/bed_a01.jpg';" alt="Foto Daun" class="w-14 h-12 rounded-lg object-cover border border-gray-200 cursor-pointer shrink-0" onclick="selectDiagnosisRow(${item.id})">
                         </td>
-                        <td class="py-4 px-3">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${classPill(item.kelas_diagnosis)}">
-                                <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-                                <span>${esc(item.kelas_diagnosis)} (${esc(fmtPct(item.confidence))})</span>
+                        <td class="py-4 px-4 min-w-[185px]">
+                            <span class="inline-flex items-center whitespace-nowrap px-3.5 py-1 rounded-full text-xs font-semibold border ${classPill(item.kelas_diagnosis)}">
+                                ${esc(diagLabel)}
                             </span>
-                            <div class="text-[10.5px] text-gray-400 mt-1">${esc(item.model || 'SVM')}</div>
                         </td>
-                        <td class="py-4 px-3">
-                            <div class="font-bold text-gray-900 text-xs">${esc(nutName)}</div>
-                            <div class="text-[11px] text-gray-400 mt-0.5">${esc(nutUnsur)}</div>
+                        <td class="py-4 px-3 whitespace-nowrap">
+                            <div class="font-semibold text-gray-900 text-xs">${esc(nutName)}</div>
                         </td>
-                        <td class="py-4 px-3">
-                            <div class="text-xs font-semibold ${item.kelas_diagnosis === 'Healthy' ? 'text-emerald-700' : 'text-amber-700'}">${esc(item.diagnosis_result || item.kelas_diagnosis)}</div>
-                            <div class="text-[10.5px] text-gray-400 mt-0.5">Oleh: ${esc(item.diagnosed_by_nama || 'Staf')}</div>
+                        <td class="py-4 px-3 w-36 max-w-[140px]">
+                            <div class="text-xs text-gray-700 truncate max-w-[125px]" title="${esc(ketText)}">${esc(ketText)}</div>
                         </td>
                         <td class="py-4 pl-3 text-right">
                             <div class="inline-flex items-center gap-1.5 justify-end">
@@ -721,7 +1129,7 @@
                 apiRequest('/diagnosis/history?per_page=100', { method: 'GET' }),
             ]);
             if (plRes?.ok && Array.isArray(plRes.json?.data)) {
-                plantsData = plRes.json.data;
+                plantsData = plRes.json.data.filter(isNonDeletedPlant);
                 populatePlantSelects();
             }
             if (histRes?.ok && Array.isArray(histRes.json?.data)) {
@@ -731,6 +1139,139 @@
             }
         } catch (_) {}
     }
+
+    function showFormError(msg) {
+        const errBox = document.getElementById('svmFormError');
+        if (!errBox) return;
+        if (!msg) {
+            errBox.classList.add('hidden');
+            errBox.textContent = '';
+            return;
+        }
+        errBox.textContent = msg;
+        errBox.classList.remove('hidden');
+    }
+
+    function applySelectedPhotoFile(file) {
+        if (!file) return;
+        showFormError('');
+        const isImage = (file.type && file.type.startsWith('image/')) || /\.(jpg|jpeg|png)$/i.test(file.name || '');
+        if (!isImage) {
+            showFormError('Format file harus berupa gambar JPG atau PNG.');
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            showFormError('Ukuran foto maksimal 5 MB.');
+            return;
+        }
+
+        selectedPhotoFile = file;
+        document.getElementById('svmUploadTitle').textContent = file.name || 'foto-daun.jpg';
+        document.getElementById('svmFileNameLabel').textContent = `${(file.size / 1024).toFixed(0)} KB • Siap diperiksa`;
+
+        const reader = new FileReader();
+        reader.onload = ev => {
+            if (ev.target?.result) {
+                document.getElementById('svmUploadPreviewImg').src = ev.target.result;
+                document.getElementById('svmUploadPreviewWrap').classList.remove('hidden');
+                document.getElementById('svmUploadIcon').classList.add('hidden');
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function stopCameraStream() {
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+            cameraStream = null;
+        }
+        const videoEl = document.getElementById('diagCameraVideo');
+        if (videoEl) videoEl.srcObject = null;
+    }
+
+    window.openStoragePicker = function () {
+        const input = document.getElementById('svmFileInput');
+        if (input) {
+            input.value = '';
+            input.click();
+        }
+    };
+
+    window.openCameraPicker = async function () {
+        showFormError('');
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+            || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && 'ontouchstart' in window);
+
+        const camInput = document.getElementById('svmCameraInput');
+        if (isMobile) {
+            if (camInput) {
+                camInput.value = '';
+                camInput.click();
+            }
+            return;
+        }
+
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+            if (camInput) {
+                camInput.value = '';
+                camInput.click();
+            }
+            return;
+        }
+
+        const modal = document.getElementById('diagCameraModal');
+        const video = document.getElementById('diagCameraVideo');
+        const statusEl = document.getElementById('diagCameraStatus');
+        const captureBtn = document.getElementById('btnCaptureCamera');
+
+        if (!modal || !video) return;
+
+        modal.classList.remove('hidden');
+        if (statusEl) {
+            statusEl.textContent = 'Menyiapkan kamera...';
+            statusEl.classList.remove('hidden');
+        }
+        if (captureBtn) captureBtn.disabled = true;
+
+        try {
+            stopCameraStream();
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: 'environment' } },
+                audio: false,
+            });
+            video.srcObject = cameraStream;
+            await video.play();
+            statusEl?.classList.add('hidden');
+            if (captureBtn) captureBtn.disabled = false;
+        } catch (_) {
+            window.closeCameraModal();
+            showFormError('Kamera tidak dapat diakses atau tidak tersedia. Pastikan izin kamera aktif atau gunakan tombol Penyimpanan.');
+        }
+    };
+
+    window.closeCameraModal = function () {
+        stopCameraStream();
+        document.getElementById('diagCameraModal')?.classList.add('hidden');
+    };
+
+    window.captureCameraPhoto = function () {
+        const video = document.getElementById('diagCameraVideo');
+        if (!video || !video.videoWidth || !video.videoHeight) return;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(blob => {
+            if (!blob) return;
+            const file = new File([blob], `foto-daun-${Date.now()}.jpg`, { type: 'image/jpeg' });
+            applySelectedPhotoFile(file);
+            window.closeCameraModal();
+        }, 'image/jpeg', 0.92);
+    };
 
     window.focusDiagnosisUpload = function () {
         document.getElementById('uploadCitraSection')?.scrollIntoView({ behavior: 'smooth' });
@@ -753,111 +1294,396 @@
 
     window.handleSvmImageUploaded = function (e) {
         const file = e.target.files?.[0];
-        if (!file) return;
-        document.getElementById('svmUploadTitle').textContent = file.name;
-        document.getElementById('svmFileNameLabel').textContent = `Ukuran ${(file.size / 1024).toFixed(0)} KB • Siap dianalisis`;
-        const reader = new FileReader();
-        reader.onload = ev => {
-            if (ev.target?.result) {
-                document.getElementById('svmUploadPreviewImg').src = ev.target.result;
-                document.getElementById('svmUploadPreviewWrap').classList.remove('hidden');
-                document.getElementById('svmUploadIcon').classList.add('hidden');
-            }
-        };
-        reader.readAsDataURL(file);
+        if (file) applySelectedPhotoFile(file);
     };
 
     window.resetSvmForm = function () {
-        document.getElementById('svmFileInput').value = '';
+        selectedPhotoFile = null;
+        const fileEl = document.getElementById('svmFileInput');
+        const camEl = document.getElementById('svmCameraInput');
+        if (fileEl) fileEl.value = '';
+        if (camEl) camEl.value = '';
         document.getElementById('svmCatatan').value = '';
-        document.getElementById('svmFormError').classList.add('hidden');
+        showFormError('');
         document.getElementById('svmUploadPreviewWrap').classList.add('hidden');
         document.getElementById('svmUploadIcon').classList.remove('hidden');
-        document.getElementById('svmUploadTitle').textContent = 'Pilih atau Seret Foto Kanopi Selada';
-        document.getElementById('svmFileNameLabel').textContent = 'Format didukung: JPG, JPEG, PNG • Ukuran Maks: 5 MB';
+        document.getElementById('svmUploadTitle').textContent = 'Ambil atau Pilih Foto Daun';
+        document.getElementById('svmFileNameLabel').textContent = 'JPG atau PNG • Maks. 5 MB';
         document.getElementById('svmTanggal').value = fmtDate(new Date().toISOString());
     };
 
+    function setScanningState(isScanning) {
+        const previewOverlay = document.getElementById('svmScanOverlay');
+        const scanStateEl = document.getElementById('diagScanningState');
+        const emptyEl = document.getElementById('diagEmptyState');
+        const contentEl = document.getElementById('diagResultContent');
+        const scanImg = document.getElementById('diagScanPreviewImg');
+        const uploadImg = document.getElementById('svmUploadPreviewImg');
+
+        if (isScanning) {
+            if (scanImg && uploadImg?.src) {
+                scanImg.src = uploadImg.src;
+            }
+            document.getElementById('diagMobileResultModal')?.classList.add('hidden');
+            showMobileFab(false);
+            previewOverlay?.classList.remove('hidden');
+            emptyEl?.classList.add('hidden');
+            contentEl?.classList.add('hidden');
+            scanStateEl?.classList.remove('hidden');
+            return;
+        }
+
+        previewOverlay?.classList.add('hidden');
+        scanStateEl?.classList.add('hidden');
+        if (activeDiagnosis) {
+            emptyEl?.classList.add('hidden');
+            contentEl?.classList.remove('hidden');
+            if (mobileResultDismissed) {
+                showMobileFab(true);
+            }
+        } else {
+            emptyEl?.classList.remove('hidden');
+            contentEl?.classList.add('hidden');
+        }
+    }
+
     window.handleRunSvm = async function (e) {
         e.preventDefault();
-        const errBox = document.getElementById('svmFormError');
-        errBox.classList.add('hidden');
+        showFormError('');
 
         const plantId = document.getElementById('svmBedeng').value;
         if (!plantId) {
-            errBox.textContent = 'Pilih batch tanaman terlebih dahulu.';
-            errBox.classList.remove('hidden');
+            showFormError('Pilih tanaman terlebih dahulu.');
+            return;
+        }
+
+        if (!selectedPhotoFile) {
+            showFormError('Ambil foto lewat kamera atau pilih foto daun dari penyimpanan terlebih dahulu.');
             return;
         }
 
         const btn = document.getElementById('btnRunSvm');
         btn.disabled = true;
-        btn.querySelector('span').textContent = 'Menganalisis Citra...';
+        btn.querySelector('span').textContent = 'Memindai Foto...';
+        setScanningState(true);
 
         try {
-            let fileObj = document.getElementById('svmFileInput').files?.[0] || null;
-            if (!fileObj) {
-                const sampleRes = await fetch('/images/beds/bed_a01.jpg');
-                const blob = await sampleRes.blob();
-                fileObj = new File([blob], 'sample_canopy.jpg', { type: 'image/jpeg' });
-            }
-
             const form = new FormData();
-            form.append('file', fileObj);
+            form.append('file', selectedPhotoFile);
             form.append('plant_id', plantId);
-            form.append('plant_part', document.getElementById('svmPlantPart').value || 'daun');
+            form.append('plant_part', 'daun');
             form.append('sumber_data', 'upload_aplikasi');
             const catatan = document.getElementById('svmCatatan').value.trim();
             if (catatan) form.append('keterangan', catatan);
 
-            const res = await apiRequest('/diagnosis/predict', {
-                method: 'POST',
-                body: form,
-            });
+            const [res] = await Promise.all([
+                apiRequest('/diagnosis/predict', {
+                    method: 'POST',
+                    body: form,
+                }),
+                new Promise(resolve => setTimeout(resolve, 1200)),
+            ]);
             if (!res) return;
 
             if (res.ok && res.json?.data) {
                 const detail = res.json.data;
                 diagnosesData = [detail, ...diagnosesData.filter(d => Number(d.id) !== Number(detail.id))];
-                renderResultPanel(detail);
+                mobileResultDismissed = false;
+                renderResultPanel(detail, true);
                 renderSvmTable();
-                showToast(`Diagnosis #DIAG-${detail.id} (${detail.kelas_diagnosis}) berhasil disimpan ke database!`);
+                window.resetSvmForm();
+                if (window.innerWidth < 1024) {
+                    window.openMobileResultPopup(detail);
+                }
             } else {
-                errBox.textContent = extractApiError(res.json, 'Gagal memproses diagnosis citra.');
-                errBox.classList.remove('hidden');
+                showFormError(extractApiError(res.json, 'Gagal memproses diagnosis foto.'));
             }
         } catch (_) {
-            errBox.textContent = 'Tidak dapat terhubung ke Backend API (port 8000).';
-            errBox.classList.remove('hidden');
+            showFormError('Tidak dapat terhubung ke layanan server. Silakan coba lagi.');
         } finally {
+            setScanningState(false);
             btn.disabled = false;
-            btn.querySelector('span').textContent = 'Jalankan Diagnosis & Simpan';
+            btn.querySelector('span').textContent = 'Periksa & Simpan';
         }
     };
 
     window.selectDiagnosisRow = function (id) {
         const item = diagnosesData.find(d => Number(d.id) === Number(id));
-        if (item) renderResultPanel(item);
+        if (!item) return;
+        renderResultPanel(item);
+        if (window.innerWidth < 1024) {
+            window.openMobileResultPopup(item);
+        }
     };
+
+    function setupImageZoomViewport({ viewportId, imgId, pctId, zoomInId, zoomOutId, resetId }) {
+        const viewport = document.getElementById(viewportId);
+        const img = document.getElementById(imgId);
+        const pctEl = document.getElementById(pctId);
+        const zoomInBtn = document.getElementById(zoomInId);
+        const zoomOutBtn = document.getElementById(zoomOutId);
+        const resetBtn = document.getElementById(resetId);
+        if (!viewport || !img) return null;
+
+        const MIN_SCALE = 1;
+        const MAX_SCALE = 4;
+        let scale = 1;
+        let panX = 0;
+        let panY = 0;
+
+        const pointers = new Map();
+        let dragOriginX = 0;
+        let dragOriginY = 0;
+        let startPanX = 0;
+        let startPanY = 0;
+        let moved = false;
+        let pinchStartDist = 0;
+        let pinchStartScale = 1;
+        let lastMidX = 0;
+        let lastMidY = 0;
+        let lastTapTime = 0;
+        let windowBound = false;
+
+        function clampPan(nextX, nextY, targetScale) {
+            if (targetScale <= MIN_SCALE) return { x: 0, y: 0 };
+            const maxX = Math.max(0, (viewport.clientWidth * (targetScale - 1)) / 2);
+            const maxY = Math.max(0, (viewport.clientHeight * (targetScale - 1)) / 2);
+            return {
+                x: Math.min(Math.max(nextX, -maxX), maxX),
+                y: Math.min(Math.max(nextY, -maxY), maxY),
+            };
+        }
+
+        function updateUi(animate = false) {
+            img.style.transition = animate ? 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+            img.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${scale})`;
+
+            if (pctEl) pctEl.textContent = `${Math.round(scale * 100)}%`;
+            if (zoomOutBtn) zoomOutBtn.disabled = scale <= MIN_SCALE + 0.01;
+            if (zoomInBtn) zoomInBtn.disabled = scale >= MAX_SCALE - 0.01;
+            if (resetBtn) resetBtn.classList.toggle('hidden', scale <= MIN_SCALE + 0.01);
+
+            const isDragging = pointers.size === 1 && scale > MIN_SCALE && moved;
+            viewport.classList.toggle('cursor-zoom-in', scale <= MIN_SCALE + 0.01);
+            viewport.classList.toggle('cursor-grab', scale > MIN_SCALE + 0.01 && !isDragging);
+            viewport.classList.toggle('cursor-grabbing', isDragging);
+        }
+
+        function setZoomAtPoint(targetScale, localCenterX = 0, localCenterY = 0, animate = false) {
+            const clampedScale = Math.min(Math.max(targetScale, MIN_SCALE), MAX_SCALE);
+            if (clampedScale <= MIN_SCALE) {
+                scale = 1;
+                panX = 0;
+                panY = 0;
+                updateUi(animate);
+                return;
+            }
+            const ratio = clampedScale / scale;
+            const rawX = localCenterX - (localCenterX - panX) * ratio;
+            const rawY = localCenterY - (localCenterY - panY) * ratio;
+            const clamped = clampPan(rawX, rawY, clampedScale);
+            scale = clampedScale;
+            panX = clamped.x;
+            panY = clamped.y;
+            updateUi(animate);
+        }
+
+        function getLocalPoint(clientX, clientY) {
+            const rect = viewport.getBoundingClientRect();
+            return {
+                x: clientX - rect.left - rect.width / 2,
+                y: clientY - rect.top - rect.height / 2,
+            };
+        }
+
+        function onWindowMove(e) {
+            if (!viewport.isConnected) {
+                pointers.clear();
+                detachWindowListeners();
+                return;
+            }
+            if (!pointers.has(e.pointerId)) return;
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (pointers.size === 2) {
+                const pts = Array.from(pointers.values());
+                const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                const midX = (pts[0].x + pts[1].x) / 2;
+                const midY = (pts[0].y + pts[1].y) / 2;
+                const pt = getLocalPoint(midX, midY);
+
+                panX += midX - lastMidX;
+                panY += midY - lastMidY;
+                lastMidX = midX;
+                lastMidY = midY;
+
+                setZoomAtPoint(pinchStartScale * (dist / pinchStartDist), pt.x, pt.y, false);
+                return;
+            }
+
+            if (pointers.size === 1 && scale > MIN_SCALE) {
+                const dx = e.clientX - dragOriginX;
+                const dy = e.clientY - dragOriginY;
+                const threshold = e.pointerType === 'touch' ? 8 : 4;
+                if (!moved && Math.hypot(dx, dy) > threshold) moved = true;
+                if (moved) {
+                    const clamped = clampPan(startPanX + dx, startPanY + dy, scale);
+                    panX = clamped.x;
+                    panY = clamped.y;
+                    updateUi(false);
+                }
+            }
+        }
+
+        function releasePointer(e) {
+            if (!viewport.isConnected) {
+                pointers.clear();
+                detachWindowListeners();
+                return;
+            }
+            if (!pointers.has(e.pointerId)) return;
+            pointers.delete(e.pointerId);
+
+            if (pointers.size === 1) {
+                const remaining = Array.from(pointers.values())[0];
+                dragOriginX = remaining.x;
+                dragOriginY = remaining.y;
+                startPanX = panX;
+                startPanY = panY;
+                moved = true;
+            } else if (pointers.size === 0) {
+                detachWindowListeners();
+                if (e.type === 'pointerup' && !moved) {
+                    const now = Date.now();
+                    if (now - lastTapTime < 280) {
+                        const pt = getLocalPoint(e.clientX, e.clientY);
+                        setZoomAtPoint(scale > 1.05 ? 1 : 2.2, pt.x, pt.y, true);
+                        lastTapTime = 0;
+                    } else {
+                        lastTapTime = now;
+                    }
+                }
+                moved = false;
+            }
+            updateUi(false);
+        }
+
+        function attachWindowListeners() {
+            if (windowBound) return;
+            windowBound = true;
+            window.addEventListener('pointermove', onWindowMove);
+            window.addEventListener('pointerup', releasePointer);
+            window.addEventListener('pointercancel', releasePointer);
+        }
+
+        function detachWindowListeners() {
+            if (!windowBound) return;
+            windowBound = false;
+            window.removeEventListener('pointermove', onWindowMove);
+            window.removeEventListener('pointerup', releasePointer);
+            window.removeEventListener('pointercancel', releasePointer);
+        }
+
+        zoomInBtn?.addEventListener('click', () => setZoomAtPoint(scale + 0.5, 0, 0, true));
+        zoomOutBtn?.addEventListener('click', () => setZoomAtPoint(scale - 0.5, 0, 0, true));
+        resetBtn?.addEventListener('click', () => setZoomAtPoint(1, 0, 0, true));
+
+        viewport.addEventListener('wheel', e => {
+            e.preventDefault();
+            const pt = getLocalPoint(e.clientX, e.clientY);
+            const delta = e.deltaY < 0 ? 0.28 : -0.28;
+            setZoomAtPoint(scale + delta, pt.x, pt.y, false);
+        }, { passive: false });
+
+        viewport.addEventListener('pointerdown', e => {
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            attachWindowListeners();
+
+            if (pointers.size === 1) {
+                dragOriginX = e.clientX;
+                dragOriginY = e.clientY;
+                startPanX = panX;
+                startPanY = panY;
+                moved = false;
+                updateUi(false);
+            } else if (pointers.size === 2) {
+                const pts = Array.from(pointers.values());
+                pinchStartDist = Math.max(1, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+                pinchStartScale = scale;
+                lastMidX = (pts[0].x + pts[1].x) / 2;
+                lastMidY = (pts[0].y + pts[1].y) / 2;
+                moved = true;
+            }
+        });
+
+        updateUi(false);
+
+        return {
+            reset() {
+                pointers.clear();
+                detachWindowListeners();
+                lastTapTime = 0;
+                moved = false;
+                setZoomAtPoint(1, 0, 0, false);
+            },
+        };
+    }
+
+    let mobileZoomCtrl = null;
+    function ensureMobileZoom() {
+        if (!mobileZoomCtrl) {
+            mobileZoomCtrl = setupImageZoomViewport({
+                viewportId: 'diagMobileZoomViewport',
+                imgId: 'diagMobileImage',
+                pctId: 'diagMobileZoomPct',
+                zoomInId: 'btnMobileZoomIn',
+                zoomOutId: 'btnMobileZoomOut',
+                resetId: 'btnMobileZoomReset',
+            });
+        }
+        return mobileZoomCtrl;
+    }
 
     function showModalForItem(item) {
         if (!item) return;
         const nutRel = item.nutrition_condition_rel;
         const disRel = item.disease_info_rel;
-        document.getElementById('diagDetailTitle').textContent = `Detail Diagnosis #DIAG-${item.id} (${item.kelas_diagnosis})`;
+        const diagLabel = formatDiagLabel(item.kelas_diagnosis);
+        document.getElementById('diagDetailTitle').textContent = `Detail Diagnosis (${diagLabel})`;
         document.getElementById('diagDetailBody').innerHTML = `
-            <div class="rounded-xl overflow-hidden border border-gray-200 bg-gray-900">
-                <img src="${esc(resolveImageUrl(item))}" onerror="this.onerror=null;this.src='/images/beds/bed_a01.jpg';" alt="Diagnosis" class="w-full h-48 object-cover">
+            <div id="diagDetailZoomViewport" style="touch-action: none;" class="relative rounded-xl overflow-hidden border border-gray-200 bg-gray-950 h-56 sm:h-64 select-none touch-none cursor-zoom-in">
+                <img id="diagDetailZoomImg" src="${esc(resolveImageUrl(item))}" onerror="this.onerror=null;this.src='/images/beds/bed_a01.jpg';" alt="Foto Daun" draggable="false" class="w-full h-full object-contain origin-center will-change-transform pointer-events-none">
+                <div class="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-1.5 py-1 rounded-full bg-gray-950/75 backdrop-blur-md border border-white/15 text-white shadow-lg" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+                    <button type="button" id="btnDetailZoomOut" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full hover:bg-white/15 active:scale-90 flex items-center justify-center transition cursor-pointer touch-manipulation disabled:opacity-35 disabled:cursor-not-allowed" aria-label="Perkecil gambar" title="Perkecil (Zoom Out)">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M5 12h14"/></svg>
+                    </button>
+                    <span id="diagDetailZoomPct" class="min-w-[40px] text-center text-[11px] font-semibold tabular-nums select-none">100%</span>
+                    <button type="button" id="btnDetailZoomIn" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full hover:bg-white/15 active:scale-90 flex items-center justify-center transition cursor-pointer touch-manipulation disabled:opacity-35 disabled:cursor-not-allowed" aria-label="Perbesar gambar" title="Perbesar (Zoom In)">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                    <button type="button" id="btnDetailZoomReset" class="hidden px-2 h-8 sm:h-7 rounded-full hover:bg-white/15 active:scale-95 text-[10.5px] font-semibold text-emerald-300 transition cursor-pointer touch-manipulation" aria-label="Reset ukuran gambar" title="Reset Zoom">
+                        Reset
+                    </button>
+                </div>
             </div>
-            <div class="p-3.5 bg-gray-50 rounded-xl space-y-2">
-                <div class="flex justify-between"><span class="text-gray-500">Tanaman:</span> <span class="font-bold text-gray-900">${esc(item.kode_tanaman || '-')} — ${esc(item.nama_tanaman || 'Selada')}</span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Waktu & Petugas:</span> <span class="font-medium text-gray-800">${esc(fmtDate(item.tanggal_diagnosis))} • ${esc(item.diagnosed_by_nama || '-')}</span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Kelas & Confidence:</span> <span class="font-bold text-emerald-700">${esc(item.diagnosis_result || item.kelas_diagnosis)} (${esc(fmtPct(item.confidence))})</span></div>
-                <div class="flex justify-between"><span class="text-gray-500">Status Nutrisi:</span> <span class="font-semibold text-gray-800">${esc(nutRel?.nama_kondisi || item.nutrient_condition || 'Normal')}</span></div>
-                <div class="pt-2 border-t border-gray-200"><span class="text-gray-500 block mb-0.5">Info Penyakit / Gejala:</span><span class="text-gray-800 leading-relaxed block">${esc(disRel ? (disRel.deskripsi + ' Gejala: ' + (disRel.gejala || '-')) : (item.disease_info || item.keterangan || '-'))}</span></div>
-                <div class="pt-2 border-t border-gray-200"><span class="text-gray-500 block mb-0.5">Rekomendasi Penanganan:</span><span class="text-gray-800 leading-relaxed block">${esc(item.rekomendasi || disRel?.penanganan_awal || '-')}</span></div>
+            <div class="p-4 bg-gray-50 rounded-xl space-y-2.5">
+                <div class="flex justify-between gap-2"><span class="text-gray-500">Tanaman:</span> <span class="font-bold text-gray-900 text-right">${esc(formatPlantName(item))}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-gray-500">Waktu Diagnosis:</span> <span class="font-medium text-gray-800 text-right">${esc(fmtDate(item.tanggal_diagnosis))}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-gray-500">Hasil Diagnosis:</span> <span class="font-bold text-emerald-700 text-right">${esc(diagLabel)}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-gray-500">Kondisi Nutrisi:</span> <span class="font-semibold text-gray-800 text-right">${esc(nutRel?.nama_kondisi || item.nutrient_condition || 'Normal')}</span></div>
+                <div class="pt-2 border-t border-gray-200"><span class="text-gray-500 block mb-1">Gejala &amp; Catatan:</span><div class="text-gray-800 leading-relaxed">${formatNumberedHtml(item.keterangan || (disRel ? (disRel.gejala || disRel.deskripsi || '-') : (item.disease_info || '-')), 'bg-gray-200/80 text-gray-700')}</div></div>
+                <div class="pt-2 border-t border-gray-200"><span class="text-gray-500 block mb-1">Saran Penanganan:</span><div class="text-gray-800 leading-relaxed">${formatNumberedHtml(item.rekomendasi || disRel?.penanganan_awal || '-', 'bg-gray-200/80 text-gray-700')}</div></div>
             </div>`;
         document.getElementById('diagDetailModal').classList.remove('hidden');
+        setupImageZoomViewport({
+            viewportId: 'diagDetailZoomViewport',
+            imgId: 'diagDetailZoomImg',
+            pctId: 'diagDetailZoomPct',
+            zoomInId: 'btnDetailZoomIn',
+            zoomOutId: 'btnDetailZoomOut',
+            resetId: 'btnDetailZoomReset',
+        });
     }
 
     window.openActiveDiagnosisModal = function () {
@@ -882,35 +1708,36 @@
         document.getElementById('diagDetailModal').classList.add('hidden');
     };
 
-    window.deleteSvmRow = async function (id) {
-        if (!confirm(`Hapus riwayat diagnosis #DIAG-${id} dari database?`)) return;
-        try {
-            const res = await apiRequest(`/diagnosis/${id}`, { method: 'DELETE' });
-            if (!res) return;
-            if (res.ok) {
-                diagnosesData = diagnosesData.filter(d => Number(d.id) !== Number(id));
-                renderSvmTable();
-                renderResultPanel(diagnosesData[0] || null);
-                showToast(`Riwayat diagnosis #DIAG-${id} berhasil dihapus.`);
-            } else {
-                showToast(extractApiError(res.json, 'Gagal menghapus riwayat diagnosis.'));
-            }
-        } catch (_) {
-            showToast('Tidak dapat terhubung ke Backend API (port 8000).');
-        }
+    window.deleteSvmRow = function (id) {
+        const item = diagnosesData.find(d => Number(d.id) === Number(id));
+        const subject = item ? `${formatPlantName(item)} (${fmtDate(item.tanggal_diagnosis)})` : null;
+
+        window.hidaraConfirmDelete({
+            title: 'Hapus Riwayat Diagnosis?',
+            prefix: 'Riwayat diagnosis ',
+            subject,
+            suffix: ' akan dihapus secara permanen dan tidak dapat dikembalikan.',
+            onConfirm: async () => {
+                try {
+                    const res = await apiRequest(`/diagnosis/${id}`, { method: 'DELETE' });
+                    if (!res) return;
+                    if (res.ok) {
+                        diagnosesData = diagnosesData.filter(d => Number(d.id) !== Number(id));
+                        renderSvmTable();
+                        renderResultPanel(diagnosesData[0] || null);
+                    }
+                } catch (_) {}
+            },
+        });
     };
 
     window.exportDiagnosisCsv = function () {
         const rows = [
-            ['ID', 'Tanggal', 'Kode Tanaman', 'Nama', 'Bagian', 'Kelas Diagnosis', 'Confidence', 'Kondisi Nutrisi', 'Petugas', 'Rekomendasi'],
+            ['Tanggal', 'Tanaman', 'Hasil Diagnosis', 'Kondisi Nutrisi', 'Petugas', 'Rekomendasi'],
             ...diagnosesData.map(d => [
-                d.id,
                 d.tanggal_diagnosis || '',
-                d.kode_tanaman || '',
-                d.nama_tanaman || '',
-                d.plant_part || '',
-                d.kelas_diagnosis || '',
-                fmtPct(d.confidence),
+                formatPlantName(d),
+                formatDiagLabel(d.kelas_diagnosis),
                 d.nutrient_condition || '',
                 d.diagnosed_by_nama || '',
                 d.rekomendasi || '',
@@ -939,10 +1766,50 @@
             if (currentPage < totalPages) { currentPage++; renderSvmTable(); }
         });
 
+        const dropzone = document.getElementById('svmDropzone');
+        if (dropzone) {
+            ['dragenter', 'dragover'].forEach(evt => {
+                dropzone.addEventListener(evt, ev => {
+                    ev.preventDefault();
+                    dropzone.classList.add('border-[#0e5f38]', 'bg-emerald-50/70');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                dropzone.addEventListener(evt, ev => {
+                    ev.preventDefault();
+                    dropzone.classList.remove('border-[#0e5f38]', 'bg-emerald-50/70');
+                });
+            });
+            dropzone.addEventListener('drop', ev => {
+                const file = ev.dataTransfer?.files?.[0];
+                if (file) applySelectedPhotoFile(file);
+            });
+        }
+
+        document.addEventListener('keydown', ev => {
+            if (ev.key !== 'Escape') return;
+            if (!document.getElementById('diagCameraModal')?.classList.contains('hidden')) {
+                window.closeCameraModal();
+            }
+            if (!document.getElementById('diagMobileResultModal')?.classList.contains('hidden')) {
+                window.closeMobileResultPopup();
+            }
+            if (!document.getElementById('diagDetailModal')?.classList.contains('hidden')) {
+                window.closeDiagDetailModal();
+            }
+        });
+        window.addEventListener('pagehide', stopCameraStream);
+
+        initDraggableMobileFab();
         populatePlantSelects();
         renderSvmTable();
         renderResultPanel(activeDiagnosis);
         syncFromApi();
+        window.addEventListener('pageshow', ev => {
+            if (ev.persisted) {
+                syncFromApi();
+            }
+        });
     });
 })();
 </script>

@@ -33,10 +33,10 @@ class EmployeeController extends Controller
             if ($res->successful() && is_array($res->json('data'))) {
                 $employees = $res->json('data');
             } else {
-                $apiError = $res->json('message') ?? 'Gagal memuat daftar karyawan dari Backend API.';
+                $apiError = $res->json('message') ?? 'Gagal memuat daftar karyawan. Silakan coba lagi.';
             }
         } catch (\Throwable) {
-            $apiError = 'Tidak dapat terhubung ke server Backend API (port 8000).';
+            $apiError = 'Tidak dapat terhubung ke layanan server. Silakan coba lagi.';
         }
 
         return view('admin.karyawan.index', [
@@ -72,7 +72,7 @@ class EmployeeController extends Controller
         } catch (\Throwable) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Tidak dapat terhubung ke Backend API (port 8000).',
+                'message' => 'Tidak dapat terhubung ke layanan server. Silakan coba lagi.',
             ], 503);
         }
 
@@ -108,7 +108,7 @@ class EmployeeController extends Controller
         } catch (\Throwable) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Tidak dapat terhubung ke Backend API (port 8000).',
+                'message' => 'Tidak dapat terhubung ke layanan server. Silakan coba lagi.',
             ], 503);
         }
 
@@ -127,7 +127,7 @@ class EmployeeController extends Controller
         } catch (\Throwable) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Tidak dapat terhubung ke Backend API (port 8000).',
+                'message' => 'Tidak dapat terhubung ke layanan server. Silakan coba lagi.',
             ], 503);
         }
 

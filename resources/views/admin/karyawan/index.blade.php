@@ -36,7 +36,6 @@
     <div class="flex items-center justify-between gap-3 sm:gap-4">
         <div>
             <h1 class="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">Manajemen Akun Karyawan</h1>
-            <p class="text-xs text-gray-500 mt-0.5">Kelola akun staf kebun (role karyawan) langsung pada database melalui Backend API</p>
         </div>
         <div class="shrink-0">
             <button type="button"
@@ -50,28 +49,25 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 max-w-2xl" data-scroll-grid>
         {{-- Card 1: Total Karyawan --}}
-        <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 hover:shadow-sm transition">
-            <p class="text-[11px] font-semibold tracking-wider text-gray-400 uppercase">TOTAL KARYAWAN</p>
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-3.5 sm:p-5 hover:shadow-sm transition">
+            <p class="text-[10px] sm:text-[11px] font-semibold tracking-wider text-gray-400 uppercase">TOTAL KARYAWAN</p>
             <div class="mt-2 flex items-baseline gap-2">
-                <span id="statTotalKaryawan" class="text-3xl font-bold text-gray-900 tracking-tight">{{ $totalEmployees ?? count($employees ?? []) }}</span>
+                <span id="statTotalKaryawan" class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">{{ $totalEmployees ?? count($employees ?? []) }}</span>
             </div>
-            <p class="text-xs text-gray-400 mt-1.5">Akun karyawan terdaftar pada tabel <code class="text-[11px] bg-gray-100 px-1 py-0.5 rounded">users</code></p>
         </div>
 
         {{-- Card 2: Akun Aktif --}}
-        <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 hover:shadow-sm transition">
-            <p class="text-[11px] font-semibold tracking-wider text-gray-400 uppercase">AKUN AKTIF</p>
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-3.5 sm:p-5 hover:shadow-sm transition">
+            <p class="text-[10px] sm:text-[11px] font-semibold tracking-wider text-gray-400 uppercase">AKUN AKTIF</p>
             <div class="mt-2 flex items-baseline gap-2">
-                <span id="statAkunAktif" class="text-3xl font-bold text-[#147a46] tracking-tight">{{ $totalEmployees ?? count($employees ?? []) }}</span>
-                <span id="statPersenAktif" class="text-xs text-gray-500 font-medium">({{ ($totalEmployees ?? 0) > 0 ? '100% Terdaftar' : '0%' }})</span>
+                <span id="statAkunAktif" class="text-2xl sm:text-3xl font-bold text-[#147a46] tracking-tight">{{ $totalEmployees ?? count($employees ?? []) }}</span>
             </div>
-            <p class="text-xs text-gray-400 mt-1.5">Terautentikasi JWT ke Backend API (:8000)</p>
         </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-4 sm:p-6 space-y-4">
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-xs p-4 sm:p-6 space-y-4" data-scroll-reveal>
         {{-- Input Pencarian --}}
         <div class="relative">
             <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
@@ -124,7 +120,7 @@
                     </div>
                 @empty
                     <div class="py-12 text-center text-gray-400 text-xs">
-                        Belum ada akun karyawan terdaftar di database.
+                        Belum ada akun karyawan terdaftar.
                     </div>
                 @endforelse
             </div>
@@ -177,7 +173,6 @@
                 <h2 id="drawerTitle" class="text-base font-bold text-gray-900 tracking-tight">
                     Tambah Akun Karyawan
                 </h2>
-                <p id="drawerSubtitle" class="text-[11px] text-gray-400 mt-0.5">Perubahan langsung tersimpan ke database</p>
             </div>
         </div>
 
@@ -267,7 +262,7 @@
         <div class="bg-[#f8fafc] border border-gray-100 rounded-xl p-4 flex items-center justify-between">
             <div>
                 <p class="text-[13px] font-semibold text-gray-900">Role Akun</p>
-                <p class="text-[11px] text-gray-400 mt-0.5">Akses operasional tanaman, monitoring, prediksi &amp; diagnosis</p>
+                <p class="text-[11px] text-gray-400 mt-0.5">Akses operasional tanaman, monitoring &amp; diagnosis</p>
             </div>
             <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#147a46]">karyawan</span>
         </div>
@@ -290,12 +285,9 @@
     </div>
 </div>
 
-{{-- Toast Notification --}}
-<div id="toastNotification"
-     class="fixed bottom-5 right-5 z-50 bg-gray-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-    <span id="toastMessage">Berhasil</span>
-</div>
+<div id="karyawanInitialData"
+     class="hidden"
+     data-employees="{{ json_encode($employees ?? [], JSON_UNESCAPED_UNICODE) ?: '[]' }}"></div>
 
 @push('scripts')
 <script>
@@ -359,7 +351,17 @@
     }
 
     function initKaryawanPage() {
-        let accounts = @json($employees ?? []);
+        const readInitialJson = (key, fallback) => {
+            const raw = document.getElementById('karyawanInitialData')?.dataset?.[key];
+            if (!raw) return fallback;
+            try {
+                return JSON.parse(raw);
+            } catch (_) {
+                return fallback;
+            }
+        };
+
+        let accounts = readInitialJson('employees', []);
         let currentPage = 1;
         const itemsPerPage = 5;
         let searchQuery = '';
@@ -374,7 +376,6 @@
 
         const statTotalKaryawan = document.getElementById('statTotalKaryawan');
         const statAkunAktif = document.getElementById('statAkunAktif');
-        const statPersenAktif = document.getElementById('statPersenAktif');
 
         // Drawer Elements
         const drawerBackdrop = document.getElementById('drawerBackdrop');
@@ -398,23 +399,6 @@
         // Password Toggle
         const btnTogglePassword = document.getElementById('btnTogglePassword');
         const eyeIcon = document.getElementById('eyeIcon');
-
-        // Toast
-        const toast = document.getElementById('toastNotification');
-        const toastMsg = document.getElementById('toastMessage');
-        let toastTimeout;
-
-        function showToast(message) {
-            if (!toast || !toastMsg) return;
-            clearTimeout(toastTimeout);
-            toastMsg.textContent = message;
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            toast.classList.add('translate-y-0', 'opacity-100');
-            toastTimeout = setTimeout(() => {
-                toast.classList.remove('translate-y-0', 'opacity-100');
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
-        }
 
         function showDrawerError(message) {
             if (!drawerErrorBox) return;
@@ -441,7 +425,6 @@
             const total = accounts.length;
             statTotalKaryawan.textContent = total;
             statAkunAktif.textContent = total;
-            statPersenAktif.textContent = total > 0 ? '(100% Terdaftar)' : '(0%)';
         }
 
         function getFilteredAccounts() {
@@ -470,7 +453,7 @@
             if (currentItems.length === 0) {
                 tableBody.innerHTML = `
                     <div class="py-12 text-center text-gray-400 text-xs">
-                        ${searchQuery.trim() ? 'Tidak ada akun karyawan yang cocok dengan pencarian.' : 'Belum ada akun karyawan terdaftar di database.'}
+                        ${searchQuery.trim() ? 'Tidak ada akun karyawan yang cocok dengan pencarian.' : 'Belum ada akun karyawan terdaftar.'}
                     </div>
                 `;
             } else {
@@ -610,22 +593,23 @@
             if (delBtn) {
                 const id = parseInt(delBtn.dataset.deleteId, 10);
                 const acc = accounts.find(a => Number(a.id) === id);
-                if (!acc || !confirm(`Apakah Anda yakin ingin menghapus akun @${acc.username} (${acc.nama}) dari database?`)) {
-                    return;
-                }
+                if (!acc) return;
 
-                try {
-                    const res = await apiRequest(`/employees/${id}`, { method: 'DELETE' });
-                    if (!res) return;
-                    if (res.ok) {
-                        await fetchEmployeesFromApi();
-                        showToast(`Akun @${acc.username} berhasil dihapus`);
-                    } else {
-                        showToast(extractApiError(res.json, 'Gagal menghapus akun karyawan.'));
-                    }
-                } catch (_) {
-                    showToast('Gagal terhubung ke Backend API (port 8000).');
-                }
+                window.hidaraConfirmDelete({
+                    title: 'Hapus Akun Karyawan?',
+                    prefix: 'Akun ',
+                    subject: `@${acc.username} (${acc.nama})`,
+                    suffix: ' akan dihapus secara permanen dan tidak lagi memiliki akses masuk.',
+                    onConfirm: async () => {
+                        try {
+                            const res = await apiRequest(`/employees/${id}`, { method: 'DELETE' });
+                            if (!res) return;
+                            if (res.ok) {
+                                await fetchEmployeesFromApi();
+                            }
+                        } catch (_) {}
+                    },
+                });
             }
         });
 
@@ -688,7 +672,6 @@
                         currentPage = 1;
                         await fetchEmployeesFromApi();
                         closeDrawer();
-                        showToast(`Akun @${username} berhasil ditambahkan!`);
                     } else {
                         showDrawerError(extractApiError(res.json, 'Gagal menambahkan akun karyawan.'));
                     }
@@ -708,13 +691,12 @@
                     if (res.ok) {
                         await fetchEmployeesFromApi();
                         closeDrawer();
-                        showToast(`Perubahan akun @${username} berhasil disimpan!`);
                     } else {
                         showDrawerError(extractApiError(res.json, 'Gagal memperbarui data akun.'));
                     }
                 }
             } catch (_) {
-                showDrawerError('Tidak dapat terhubung ke server Backend API (port 8000).');
+                showDrawerError('Tidak dapat terhubung ke layanan server. Silakan coba lagi.');
             } finally {
                 setSubmitLoading(false, mode);
             }

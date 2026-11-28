@@ -19,6 +19,7 @@ class DiagnosisController extends Controller
 
         $currentUser = $auth['user'] ?? null;
         $plants = [];
+        $activePlants = [];
         $diagnoses = [];
         $statsByLabel = [];
         $diseases = [];
@@ -39,9 +40,11 @@ class DiagnosisController extends Controller
                 return $this->redirectUnauthorized($request);
             }
             if ($plantsRes->successful() && is_array($plantsRes->json('data'))) {
-                $plants = $plantsRes->json('data');
+                $plants = $this->filterNonDeletedPlants($plantsRes->json('data'));
+                $activePlants = $this->filterActivePlants($plants);
             } else {
-                $apiError = $plantsRes->json('message') ?? 'Gagal memuat data tanaman dari Backend API.';
+                $activePlants = [];
+                $apiError = $plantsRes->json('message') ?? 'Gagal memuat data tanaman. Silakan coba lagi.';
             }
 
             $histRes = BackendApi::get('/diagnosis/history', ['per_page' => 100], $request, $auth['token']);
@@ -62,12 +65,13 @@ class DiagnosisController extends Controller
                 $nutritionConditions = $nutRes->json('data');
             }
         } catch (\Throwable) {
-            $apiError = 'Tidak dapat terhubung ke server Backend API (port 8000).';
+            $apiError = 'Tidak dapat terhubung ke layanan server. Silakan coba lagi.';
         }
 
         return view('karyawan.diagnosis.index', [
             'currentUser' => $currentUser,
             'plants' => $plants,
+            'activePlants' => $activePlants,
             'diagnoses' => $diagnoses,
             'statsByLabel' => $statsByLabel,
             'diseases' => $diseases,

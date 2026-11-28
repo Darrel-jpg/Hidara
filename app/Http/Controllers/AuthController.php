@@ -78,7 +78,7 @@ class AuthController extends Controller
         } catch (ConnectionException|\Throwable) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Tidak dapat terhubung ke server Backend API (port 8000).',
+                'message' => 'Tidak dapat terhubung ke layanan server. Silakan coba lagi.',
             ], 503);
         }
 

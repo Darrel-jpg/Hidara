@@ -6,7 +6,6 @@ use App\Http\Controllers\DiagnosisController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\MonitoringController;
 use App\Http\Controllers\PlantController;
-use App\Http\Controllers\PredictionController;
 use App\Http\Controllers\StockController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -49,6 +48,5 @@ Route::prefix('admin')->name('admin.')->group(function () use ($renderProtected)
 Route::prefix('karyawan')->name('karyawan.')->group(function () use ($renderProtected) {
     Route::get('/tanaman', [PlantController::class, 'index'])->name('tanaman');
     Route::get('/monitoring', [MonitoringController::class, 'index'])->name('monitoring');
-    Route::get('/prediksi', [PredictionController::class, 'index'])->name('prediksi');
     Route::get('/diagnosis', [DiagnosisController::class, 'index'])->name('diagnosis');
 });

@@ -4,16 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Login ke Hidara - Sistem cerdas pertanian hidroponik dan analitik budidaya selada presisi tinggi.">
-    <title>Login — Hidara</title>
+    <title>Login - Hidara</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('layouts.vt-head')
 </head>
-<body class="h-full font-sans bg-[#f0faf5] text-[#1a2e24] antialiased">
+<body class="h-full font-sans bg-[#f0faf5] text-[#1a2e24] antialiased overflow-x-hidden">
+    @include('layouts.transition-curtain')
 
+    <div id="loginPageShell" class="login-page-shell min-h-screen relative overflow-hidden bg-[#f0faf5]">
     {{-- ── Background Canvas ── --}}
-    <div class="fixed inset-0 overflow-hidden z-0" aria-hidden="true">
+    <div id="bgCanvas" class="absolute inset-0 overflow-hidden z-0" aria-hidden="true">
 
         {{-- Grid --}}
         <div class="absolute inset-0"
@@ -47,7 +50,7 @@
 
     {{-- ── Page ── --}}
     <main class="relative z-10 min-h-screen flex items-center justify-center px-4 sm:px-6 py-6 sm:py-8">
-        <div class="w-full max-w-sm text-center animate-[cardEntrance_0.6s_cubic-bezier(0.34,1.56,0.64,1)_both]">
+        <div class="relative w-full max-w-sm text-center animate-[cardEntrance_0.6s_cubic-bezier(0.34,1.56,0.64,1)_both]">
 
             {{-- Title --}}
             <h1 class="text-2xl sm:text-[26px] font-semibold tracking-tight text-[#1a2e24] mb-2">
@@ -62,12 +65,12 @@
                  class="inline-flex items-center bg-white/70 backdrop-blur border border-[#d0e8db] rounded-full p-1 mb-5"
                  role="tablist" aria-label="Langkah login">
 
-                <div id="tab-username"
-                     class="step-tab flex items-center gap-1.5 px-4.5 py-1.5 rounded-full text-[14px] font-medium bg-[#1a9e5f] text-white! shadow-sm transition-all duration-200 select-none cursor-default"
-                     role="tab" aria-selected="true" aria-controls="step-username">
-                    <span class="w-1.5 h-1.5 rounded-full bg-white opacity-100"></span>
+                <button type="button" id="tab-username"
+                        class="step-tab flex items-center gap-1.5 px-4.5 py-1.5 rounded-full text-[14px] font-medium bg-[#1a9e5f] text-white shadow-sm transition-all duration-200 select-none outline-none focus-visible:ring-2 focus-visible:ring-[#1a9e5f]/40 cursor-default"
+                        role="tab" aria-selected="true" aria-controls="step-username">
+                    <span class="w-1.5 h-1.5 rounded-full bg-current opacity-100"></span>
                     Username
-                </div>
+                </button>
 
                 <div id="tab-password"
                      class="step-tab flex items-center gap-1.5 px-4.5 py-1.5 rounded-full text-[14px] font-medium
@@ -117,7 +120,6 @@
                                         <path d="M5 12h14M12 5l7 7-7 7"/>
                                     </svg>
                                 </span>
-                                <span class="btn-spinner w-4 h-4 border-2 border-white/35 border-t-white rounded-full animate-[spin_0.7s_linear_infinite]"></span>
                             </button>
                         </div>
 
@@ -203,7 +205,6 @@
                                         <path d="M5 12h14M12 5l7 7-7 7"/>
                                     </svg>
                                 </span>
-                                <span class="btn-spinner w-4 h-4 border-2 border-white/35 border-t-white rounded-full animate-[spin_0.7s_linear_infinite]"></span>
                             </button>
                         </div>
 
@@ -231,32 +232,6 @@
                             </span>
                             <span>panah untuk masuk</span>
                         </p>
-
-                        {{-- Back --}}
-                        <button type="button" id="btnBack"
-                                class="inline-flex items-center gap-1.5 mt-3.5 py-1 px-3 text-[13px]
-                                       text-[#7aab90] hover:bg-white/60 rounded-full cursor-pointer font-sans
-                                       transition-all duration-200 hover:text-[#1a9e5f] active:scale-95"
-                                aria-label="Kembali ke langkah username">
-                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M19 12H5M12 19l-7-7 7-7"/>
-                            </svg>
-                            Kembali
-                        </button>
-                    </div>
-
-                    {{-- Success Overlay --}}
-                    <div class="success-overlay flex-col items-center justify-center py-5"
-                         id="successOverlay" role="status" aria-live="assertive">
-                        <div class="w-14 h-14 rounded-full flex items-center justify-center mb-3.5
-                                    bg-gradient-to-br from-[#1a9e5f] to-[#22c577]
-                                    shadow-[0_8px_24px_rgba(26,158,95,0.35)]">
-                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12"/>
-                            </svg>
-                        </div>
-                        <p class="text-[15px] font-semibold text-[#1a2e24]">Berhasil masuk!</p>
-                        <p class="text-[12.5px] text-[#7aab90] mt-1">Mengarahkan ke dashboard…</p>
                     </div>
 
                 </form>
@@ -264,6 +239,7 @@
 
         </div>
     </main>
+    </div>
 
     <script>
     (function () {
@@ -272,7 +248,6 @@
         const usernameInput    = document.getElementById('username');
         const passwordInput    = document.getElementById('password');
         const btnNext          = document.getElementById('btnNext');
-        const btnBack          = document.getElementById('btnBack');
         const btnLogin         = document.getElementById('btnLogin');
         const togglePw         = document.getElementById('togglePw');
         const eyeIcon          = document.getElementById('eyeIcon');
@@ -286,30 +261,34 @@
         const passwordError    = document.getElementById('passwordError');
         const passwordErrTxt   = document.getElementById('passwordErrorText');
         const loginForm        = document.getElementById('loginForm');
-        const successOverlay   = document.getElementById('successOverlay');
 
         let currentStep = 1;
+        let isTransitioning = false;
 
         /* ── Tab styling helpers ── */
-        const TAB_ACTIVE    = ['bg-[#1a9e5f]','!text-white','shadow-sm'];
-        const TAB_COMPLETED = ['text-[#1a9e5f]'];
-        const TAB_INACTIVE  = ['text-[#7aab90]'];
+        const TAB_ACTIVE    = ['bg-[#1a9e5f]', 'text-white', 'shadow-sm', 'cursor-default'];
+        const TAB_COMPLETED = ['text-[#1a9e5f]', 'cursor-pointer', 'hover:bg-[#e8f8f1]', 'hover:text-[#157a4a]'];
+        const TAB_INACTIVE  = ['text-[#7aab90]', 'cursor-default'];
 
         function setTabActive(tab) {
             tab.classList.remove(...TAB_INACTIVE, ...TAB_COMPLETED);
             tab.classList.add(...TAB_ACTIVE);
-            tab.setAttribute('aria-selected','true');
-            tab.querySelector('.w-1\\.5')?.classList.replace('opacity-60','opacity-100');
+            tab.setAttribute('aria-selected', 'true');
+            tab.removeAttribute('title');
+            tab.querySelector('.w-1\\.5')?.classList.replace('opacity-60', 'opacity-100');
         }
         function setTabCompleted(tab) {
-            tab.classList.remove(...TAB_ACTIVE);
+            tab.classList.remove(...TAB_ACTIVE, ...TAB_INACTIVE);
             tab.classList.add(...TAB_COMPLETED);
-            tab.setAttribute('aria-selected','false');
+            tab.setAttribute('aria-selected', 'false');
+            tab.setAttribute('title', 'Kembali ke langkah username');
         }
         function setTabInactive(tab) {
             tab.classList.remove(...TAB_ACTIVE, ...TAB_COMPLETED);
             tab.classList.add(...TAB_INACTIVE);
-            tab.setAttribute('aria-selected','false');
+            tab.setAttribute('aria-selected', 'false');
+            tab.removeAttribute('title');
+            tab.querySelector('.w-1\\.5')?.classList.replace('opacity-100', 'opacity-60');
         }
 
         /* ── Utilities ── */
@@ -320,7 +299,7 @@
             el._t = setTimeout(() => el.classList.remove('show'), 4000);
         }
         function hideError(el) { el.classList.remove('show'); }
-        function setLoading(btn, on) { btn.classList.toggle('loading', on); btn.disabled = on; }
+        function setLoading(btn, on) { btn.disabled = on; }
 
         /* ── Step transitions ── */
         function goToStep2() {
@@ -329,25 +308,21 @@
             if (val.length < 3) { showError(usernameError, usernameErrTxt, 'Username minimal 3 karakter.'); usernameInput.focus(); return; }
 
             hideError(usernameError);
-            setLoading(btnNext, true);
+            currentStep = 2;
+            usernameBadgeTxt.textContent = val;
 
-            setTimeout(() => {
-                setLoading(btnNext, false);
-                currentStep = 2;
-                usernameBadgeTxt.textContent = val;
+            stepUsername.classList.remove('active');
+            stepPassword.classList.add('active','slide-back');
+            setTimeout(() => stepPassword.classList.remove('slide-back'), 400);
 
-                stepUsername.classList.remove('active');
-                stepPassword.classList.add('active','slide-back');
-                setTimeout(() => stepPassword.classList.remove('slide-back'), 400);
+            setTabCompleted(tabUsername);
+            setTabActive(tabPassword);
 
-                setTabCompleted(tabUsername);
-                setTabActive(tabPassword);
-
-                setTimeout(() => passwordInput.focus(), 50);
-            }, 380);
+            setTimeout(() => passwordInput.focus(), 50);
         }
 
         function goToStep1() {
+            if (isTransitioning) return;
             currentStep = 1;
             hideError(passwordError);
 
@@ -394,7 +369,35 @@
         }
 
         /* ── Login ── */
+        function triggerDashboardTransition(redirectUrl) {
+            isTransitioning = true;
+            passwordInput.blur();
+
+            if (typeof window.hidaraStartGreenWipe === 'function') {
+                window.hidaraStartGreenWipe(redirectUrl, 'login');
+                return;
+            }
+
+            const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.__hidaraSkipVt = true;
+            try {
+                sessionStorage.setItem('hidara_green_wipe', JSON.stringify({ ts: Date.now(), mode: 'login' }));
+            } catch (_) {}
+
+            const curtain = document.getElementById('hidaraGreenCurtain');
+            if (curtain && !reduceMotion) {
+                document.documentElement.dataset.wipeMode = 'login';
+                curtain.classList.remove('is-exiting');
+                void curtain.offsetWidth;
+                curtain.classList.add('is-entering');
+                setTimeout(() => { window.location.href = redirectUrl; }, 330);
+            } else {
+                window.location.href = redirectUrl;
+            }
+        }
+
         async function doLogin() {
+            if (isTransitioning || btnLogin.disabled) return;
             const username = usernameInput.value.trim();
             const pw = passwordInput.value;
             if (!pw) { showError(passwordError, passwordErrTxt, 'Password tidak boleh kosong.'); passwordInput.focus(); return; }
@@ -418,9 +421,7 @@
                     }
 
                     const redirectUrl = role === 'owner' ? '/admin/dashboard' : '/karyawan/tanaman';
-                    stepPassword.classList.remove('active');
-                    successOverlay.classList.add('show');
-                    setTimeout(() => { window.location.href = redirectUrl; }, 1200);
+                    triggerDashboardTransition(redirectUrl);
                 } else {
                     setLoading(btnLogin, false);
                     showError(passwordError, passwordErrTxt, data?.message || 'Username atau password salah.');
@@ -428,13 +429,17 @@
                 }
             } catch (_) {
                 setLoading(btnLogin, false);
-                showError(passwordError, passwordErrTxt, 'Tidak dapat terhubung ke Backend API (port 8000).');
+                showError(passwordError, passwordErrTxt, 'Tidak dapat terhubung ke layanan server. Silakan coba lagi.');
             }
         }
 
         /* ── Events ── */
         btnNext.addEventListener('click', goToStep2);
-        btnBack.addEventListener('click', goToStep1);
+        tabUsername.addEventListener('click', () => {
+            if (currentStep === 2 && !btnLogin.disabled && !isTransitioning) {
+                goToStep1();
+            }
+        });
 
         togglePw.addEventListener('click', () => {
             const hidden = passwordInput.type === 'password';
@@ -456,6 +461,13 @@
 
         usernameInput.addEventListener('input', () => hideError(usernameError));
         passwordInput.addEventListener('input', () => hideError(passwordError));
+
+        window.addEventListener('pageshow', e => {
+            if (!e.persisted) return;
+            isTransitioning = false;
+            setLoading(btnNext, false);
+            setLoading(btnLogin, false);
+        });
 
         usernameInput.focus();
     }());

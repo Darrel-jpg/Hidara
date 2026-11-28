@@ -30,9 +30,9 @@ class MonitoringController extends Controller
                 return $this->redirectUnauthorized($request);
             }
             if ($plantsRes->successful() && is_array($plantsRes->json('data'))) {
-                $plants = $plantsRes->json('data');
+                $plants = $this->filterNonDeletedPlants($plantsRes->json('data'));
             } else {
-                $apiError = $plantsRes->json('message') ?? 'Gagal memuat data tanaman dari Backend API.';
+                $apiError = $plantsRes->json('message') ?? 'Gagal memuat data tanaman. Silakan coba lagi.';
             }
 
             $diagRes = BackendApi::get('/diagnosis/history', ['per_page' => 50], $request, $auth['token']);
@@ -43,7 +43,7 @@ class MonitoringController extends Controller
                     : [];
             }
         } catch (\Throwable) {
-            $apiError = 'Tidak dapat terhubung ke server Backend API (port 8000).';
+            $apiError = 'Tidak dapat terhubung ke layanan server. Silakan coba lagi.';
         }
 
         $plantCharts = [];
@@ -99,9 +99,9 @@ class MonitoringController extends Controller
             return $cmp !== 0 ? $cmp : ((int) ($b['id'] ?? 0) <=> (int) ($a['id'] ?? 0));
         });
 
-        $firstPlant = $plants[0] ?? null;
-        $firstPlantId = $firstPlant && isset($firstPlant['id']) ? (int) $firstPlant['id'] : null;
         $metrics = $this->computeSummary($plants, $growthLogs, $diagnosisItems, $diagnosisStats);
+        $firstPlant = $metrics['active_plants'][0] ?? ($plants[0] ?? null);
+        $firstPlantId = $firstPlant && isset($firstPlant['id']) ? (int) $firstPlant['id'] : null;
 
         return view('karyawan.monitoring.index', [
             'plants' => $plants,
@@ -170,7 +170,7 @@ class MonitoringController extends Controller
             $coords[] = [
                 'x' => round($x, 1),
                 'y' => round($y, 1),
-                'label' => 'H-' . $pt['hst'],
+                'label' => 'Hari ' . $pt['hst'],
                 'tinggi_cm' => $pt['tinggi_cm'],
                 'is_last' => $i === $n - 1,
             ];
@@ -208,13 +208,9 @@ class MonitoringController extends Controller
 
         $totalLubang = 0;
         $estGrams = 0.0;
-        $actGrams = 0.0;
         $minDays = null;
         $nearest = null;
         $readyCount = 0;
-        $varietas = [];
-        $phVals = [];
-        $ecVals = [];
         $optimalWater = 0;
         $measuredWater = 0;
 
@@ -224,15 +220,9 @@ class MonitoringController extends Controller
                 $lubang = (int) $m[1];
                 $totalLubang += $lubang;
             }
-            if (!empty($p['varietas'])) {
-                $varietas[$p['varietas']] = true;
-            }
             $latest = is_array($p['latest_growth_record'] ?? null) ? $p['latest_growth_record'] : null;
             $berat = $latest && is_numeric($latest['berat_gram'] ?? null) ? (float) $latest['berat_gram'] : 0.0;
             $mult = $lubang > 0 ? $lubang : 1;
-            if ($berat > 0) {
-                $actGrams += $berat * $mult;
-            }
             $estGrams += max($berat, 170.0) * $mult;
 
             if (is_numeric($p['hari_menuju_panen'] ?? null)) {
@@ -249,12 +239,6 @@ class MonitoringController extends Controller
             if ($latest) {
                 $ph = is_numeric($latest['ph_air'] ?? null) ? (float) $latest['ph_air'] : null;
                 $ec = is_numeric($latest['ec'] ?? null) ? (float) $latest['ec'] : null;
-                if ($ph !== null) {
-                    $phVals[] = $ph;
-                }
-                if ($ec !== null) {
-                    $ecVals[] = $ec;
-                }
                 if ($ph !== null || $ec !== null) {
                     $measuredWater++;
                     if (($ph === null || ($ph >= 5.5 && $ph <= 6.5)) && ($ec === null || ($ec >= 0.8 && $ec <= 1.8))) {
@@ -269,37 +253,40 @@ class MonitoringController extends Controller
             $healthy = (int) ($diagnosisStats['Healthy'] ?? 0);
             $healthPct = round(($healthy / $totalDiag) * 100, 1);
             $healthSub1 = $healthPct >= 80 ? 'Kondisi Prima' : 'Perlu Penanganan';
-            $healthSub2 = "{$healthy}/{$totalDiag} Diagnosis Sehat";
         } elseif ($measuredWater > 0) {
             $healthPct = round(($optimalWater / $measuredWater) * 100, 1);
-            $avgPh = count($phVals) ? number_format(array_sum($phVals) / count($phVals), 1) : '-';
-            $avgEc = count($ecVals) ? number_format(array_sum($ecVals) / count($ecVals), 2) : '-';
-            $healthSub1 = $optimalWater === $measuredWater ? 'Parameter Air Optimal' : 'Cek pH / EC Nutrisi';
-            $healthSub2 = "pH {$avgPh} • EC {$avgEc} mS/cm";
+            $healthSub1 = $optimalWater === $measuredWater ? 'Kualitas Air Optimal' : 'Perlu Cek Air';
         } else {
             $healthPct = 0.0;
             $healthSub1 = 'Belum Ada Data';
-            $healthSub2 = 'Menunggu Pengukuran';
         }
 
         $estKg = $estGrams / 1000.0;
-        $actKg = $actGrams / 1000.0;
+
+        $nearestName = 'Belum ada tanaman';
+        if ($nearest) {
+            $namaNear = trim((string) ($nearest['nama'] ?? ''));
+            $kodeNear = trim((string) ($nearest['kode_tanaman'] ?? ''));
+            if ($namaNear !== '') {
+                $nearestName = $namaNear;
+            } elseif ($kodeNear !== '' && stripos($kodeNear, 'demo') === false) {
+                $nearestName = $kodeNear;
+            } else {
+                $nearestName = 'Tanaman';
+            }
+        }
 
         return [
             'active_count' => count($activePlants),
             'batch_sub1' => $readyCount > 0 ? "{$readyCount} Batch Siap Panen" : ($minDays !== null ? "Panen {$minDays} Hari Lagi" : 'Belum Ada Jadwal'),
-            'batch_sub2' => count($growthLogs) . ' Log Tercatat',
             'populasi_value' => $totalLubang > 0 ? number_format($totalLubang, 0, ',', '.') : (string) count($activePlants),
             'populasi_unit' => $totalLubang > 0 ? 'Lubang' : 'Batch',
-            'populasi_sub1' => count($activePlants) . ' Batch Beroperasi',
-            'populasi_sub2' => count($varietas) ? implode(', ', array_slice(array_keys($varietas), 0, 2)) : '-',
+            'populasi_sub1' => count($activePlants) . ' Batch Aktif',
             'panen_value' => $estKg >= 1000 ? number_format($estKg / 1000.0, 2, '.', '') : number_format($estKg, 1, '.', ''),
             'panen_unit' => $estKg >= 1000 ? 'Ton' : 'kg',
-            'panen_sub1' => $nearest ? ($nearest['kode_tanaman'] ?? '-') : '-',
-            'panen_sub2' => 'Terukur: ' . number_format($actKg, 2, '.', '') . ' kg',
+            'panen_sub1' => $nearestName,
             'health_value' => number_format($healthPct, 1, '.', ''),
             'health_sub1' => $healthSub1,
-            'health_sub2' => $healthSub2,
             'active_plants' => $activePlants,
         ];
     }

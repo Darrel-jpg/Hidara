@@ -45,7 +45,6 @@
     <div class="flex items-center justify-between gap-3 sm:gap-4">
         <div>
             <h1 class="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">Manajemen Stok</h1>
-            <p class="text-xs text-gray-500 mt-0.5">Kelola stok bibit, nutrisi, media tanam, batch tanaman, dan riwayat mutasi di database</p>
         </div>
         <div class="shrink-0">
             <button type="button"
@@ -78,71 +77,69 @@
     </div>
 
     {{-- 3 Metric Cards --}}
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5" data-scroll-grid>
         {{-- Card 1: Tanaman Aktif --}}
-        <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-5 hover:shadow-sm transition">
-            <div class="flex items-center justify-between">
-                <p class="text-xs text-gray-500 font-medium">Tanaman Aktif</p>
-                <div class="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
-                    <img src="/icons/icon_plant.png" alt="Tanaman" class="w-4 h-4 object-contain" style="filter: invert(48%) sepia(79%) saturate(452%) hue-rotate(86deg) brightness(98%) contrast(92%);">
-                </div>
-            </div>
-            <div class="mt-2 flex items-baseline gap-1.5">
-                <span id="statTanamanAktif" class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $metrics['tanaman_value'] ?? '0' }}</span>
-                <span id="statTanamanUnit" class="text-xs text-gray-500">{{ $metrics['tanaman_unit'] ?? 'Lubang Tanam' }}</span>
-            </div>
-            <p id="statTanamanSub" class="text-xs font-semibold text-emerald-600 mt-3">{{ $metrics['tanaman_sub'] ?? '0 Batch aktif' }}</p>
-        </div>
-
-        {{-- Card 2: Total Stok Benih --}}
-        <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-5 hover:shadow-sm transition">
-            <div class="flex items-center justify-between">
-                <p class="text-xs text-gray-500 font-medium">Total Stok Benih</p>
-                <div class="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center">
-                    <img src="/icons/icon_seed.png" alt="Bibit" class="w-4 h-4 object-contain" style="filter: invert(78%) sepia(61%) saturate(1478%) hue-rotate(359deg) brightness(98%) contrast(92%);">
-                </div>
-            </div>
-            <div class="mt-2 flex items-baseline gap-1.5">
-                <span id="statTotalBenih" class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $metrics['benih_value'] ?? '0' }}</span>
-                <span id="statBenihUnit" class="text-xs text-gray-500">{{ $metrics['benih_unit'] ?? 'biji' }}</span>
-            </div>
-            <p id="statBenihSub" class="text-xs text-gray-500 mt-3">{{ $metrics['benih_sub'] ?? '0 jenis bibit' }}</p>
-        </div>
-
-        {{-- Card 3: Nutrisi & Media --}}
-        <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-5 hover:shadow-sm transition">
-            <div class="flex items-center justify-between">
-                <p class="text-xs text-gray-500 font-medium">Ketersediaan Nutrisi</p>
-                <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center">
-                    <img src="/icons/icon_pharma.png" alt="Nutrisi" class="w-4 h-4 object-contain" style="filter: invert(31%) sepia(98%) saturate(2206%) hue-rotate(213deg) brightness(98%) contrast(97%);">
+        <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-3.5 sm:p-5 hover:shadow-sm transition">
+            <div class="flex items-center justify-between gap-1.5">
+                <p class="text-[11px] sm:text-xs text-gray-500 font-medium">Tanaman Aktif</p>
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0">
+                    <img src="/icons/icon_plant.png" alt="Tanaman" class="w-3.5 h-3.5 sm:w-4 sm:h-4 object-contain" style="filter: invert(48%) sepia(79%) saturate(452%) hue-rotate(86deg) brightness(98%) contrast(92%);">
                 </div>
             </div>
             <div class="mt-2 flex items-baseline gap-1.5 flex-wrap">
-                <span id="statNutrisiAbMix" class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $metrics['nutrisi_value'] ?? '0' }}</span>
-                <span id="statNutrisiUnit" class="text-xs text-gray-500">{{ $metrics['nutrisi_unit'] ?? 'Unit' }}</span>
+                <span id="statTanamanAktif" class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">{{ $metrics['tanaman_value'] ?? '0' }}</span>
+                <span id="statTanamanUnit" class="text-[11px] sm:text-xs text-gray-500">{{ $metrics['tanaman_unit'] ?? 'Lubang Tanam' }}</span>
             </div>
-            <p id="statNutrisiSub" class="text-xs text-gray-500 mt-3">{{ $metrics['nutrisi_sub'] ?? 'Memuat stok nutrisi...' }}</p>
+            <p id="statTanamanSub" class="text-[11px] sm:text-xs font-semibold text-emerald-600 mt-2.5 sm:mt-3">{{ $metrics['tanaman_sub'] ?? '0 Tanaman aktif' }}</p>
+        </div>
+
+        {{-- Card 2: Total Stok Benih --}}
+        <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-3.5 sm:p-5 hover:shadow-sm transition">
+            <div class="flex items-center justify-between gap-1.5">
+                <p class="text-[11px] sm:text-xs text-gray-500 font-medium">Total Stok Benih</p>
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-50 flex items-center justify-center shrink-0">
+                    <img src="/icons/icon_seed.png" alt="Bibit" class="w-3.5 h-3.5 sm:w-4 sm:h-4 object-contain" style="filter: invert(78%) sepia(61%) saturate(1478%) hue-rotate(359deg) brightness(98%) contrast(92%);">
+                </div>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1.5 flex-wrap">
+                <span id="statTotalBenih" class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">{{ $metrics['benih_value'] ?? '0' }}</span>
+                <span id="statBenihUnit" class="text-[11px] sm:text-xs text-gray-500">{{ $metrics['benih_unit'] ?? 'biji' }}</span>
+            </div>
+            <p id="statBenihSub" class="text-[11px] sm:text-xs text-gray-500 mt-2.5 sm:mt-3">{{ $metrics['benih_sub'] ?? '0 jenis bibit' }}</p>
+        </div>
+
+        {{-- Card 3: Nutrisi & Media --}}
+        <div class="col-span-2 md:col-span-1 bg-white rounded-xl border border-gray-100 shadow-xs p-3.5 sm:p-5 hover:shadow-sm transition">
+            <div class="flex items-center justify-between gap-1.5">
+                <p class="text-[11px] sm:text-xs text-gray-500 font-medium">Ketersediaan Nutrisi</p>
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
+                    <img src="/icons/icon_pharma.png" alt="Nutrisi" class="w-3.5 h-3.5 sm:w-4 sm:h-4 object-contain" style="filter: invert(31%) sepia(98%) saturate(2206%) hue-rotate(213deg) brightness(98%) contrast(97%);">
+                </div>
+            </div>
+            <div class="mt-2 flex items-baseline gap-1.5 flex-wrap">
+                <span id="statNutrisiAbMix" class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">{{ $metrics['nutrisi_value'] ?? '0' }}</span>
+                <span id="statNutrisiUnit" class="text-[11px] sm:text-xs text-gray-500">{{ $metrics['nutrisi_unit'] ?? 'Unit' }}</span>
+            </div>
+            <p id="statNutrisiSub" class="text-[11px] sm:text-xs text-gray-500 mt-2.5 sm:mt-3">{{ $metrics['nutrisi_sub'] ?? 'Memuat stok nutrisi...' }}</p>
         </div>
     </div>
 
     {{-- Section: Tanaman Sedang Ditanam --}}
     <div id="sectionPlanted" class="space-y-3 pt-2">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between" data-scroll-reveal>
             <div>
                 <h2 class="text-base font-bold text-gray-900">Tanaman Sedang Ditanam</h2>
-                <p class="text-xs text-gray-500">Status fase vegetatif dan estimasi masa panen per batch dari tabel <code class="text-[11px] bg-gray-100 px-1 py-0.5 rounded">plants</code>.</p>
             </div>
-            <span id="plantedCountBadge" class="text-xs font-semibold text-gray-500">{{ count($plants ?? []) }} Batch Aktif</span>
         </div>
 
         {{-- Plant Cards Grid --}}
-        <div id="plantedCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div id="plantedCardsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" data-scroll-grid>
             @forelse($plants ?? [] as $index => $plant)
                 @php
                     $img = $bedImages[$index % count($bedImages)];
                     $days = $plant['hari_menuju_panen'] ?? null;
                     if ($days !== null && $days < 0) {
-                        $daysText = 'Siap panen (' . abs((int) $days) . ' hr lewat)';
+                        $daysText = 'Siap panen (' . abs((int) $days) . ' hari lewat)';
                         $daysCls = 'text-emerald-700 font-bold';
                     } elseif ($days === 0) {
                         $daysText = 'Panen hari ini';
@@ -155,20 +152,26 @@
                         $daysCls = 'text-gray-400';
                     }
                 @endphp
+                @php
+                    $pNama = trim((string) ($plant['nama'] ?? ''));
+                    $pKode = trim((string) ($plant['kode_tanaman'] ?? ''));
+                    $pLabel = ($pKode !== '' && stripos($pKode, 'demo') === false)
+                        ? ($pNama !== '' ? "{$pKode} — {$pNama}" : $pKode)
+                        : ($pNama !== '' ? $pNama : 'Tanaman');
+                @endphp
                 <div class="bg-white rounded-xl overflow-hidden border border-gray-100 shadow-xs hover:shadow-md transition group flex flex-col">
-                    <div class="relative h-36 w-full overflow-hidden bg-gray-100">
-                        <img src="/images/beds/{{ $img }}" alt="{{ $plant['kode_tanaman'] }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                        <span class="absolute top-2.5 right-2.5 bg-[#137a46] text-white text-[10px] font-bold px-2.5 py-1 rounded-md shadow-sm">
-                            HST {{ $plant['umur_hari'] ?? 0 }}
+                    <div class="relative h-28 sm:h-36 w-full overflow-hidden bg-gray-100">
+                        <img src="/images/beds/{{ $img }}" alt="{{ $pLabel }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <span class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 bg-[#137a46] text-white text-[10px] font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md shadow-sm">
+                            {{ $plant['umur_hari'] ?? 0 }} Hari
                         </span>
                     </div>
-                    <div class="p-4 flex-1 flex flex-col justify-between">
+                    <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between">
                         <div>
-                            <div class="flex items-center justify-between gap-2">
-                                <h3 class="font-bold text-gray-900 text-sm">{{ $plant['kode_tanaman'] }}</h3>
-                                <span class="text-xs {{ $daysCls }}">{{ $daysText }}</span>
+                            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                                <h3 class="font-bold text-gray-900 text-xs sm:text-sm">{{ $pLabel }}</h3>
+                                <span class="text-[11px] sm:text-xs {{ $daysCls }}">{{ $daysText }}</span>
                             </div>
-                            <p class="text-xs font-medium text-gray-700 mt-1">{{ $plant['nama'] }}{{ !empty($plant['varietas']) ? ' · ' . $plant['varietas'] : '' }}</p>
                             <p class="text-[11px] text-gray-500 mt-1 line-clamp-2">{{ $plant['keterangan'] ?? '-' }}</p>
                         </div>
                         <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100">
@@ -190,18 +193,17 @@
                 </div>
             @empty
                 <div class="col-span-full bg-white rounded-xl border border-gray-100 p-6 text-center text-xs text-gray-400">
-                    Belum ada data tanaman yang sedang ditanam di database.
+                    Belum ada data tanaman yang sedang ditanam.
                 </div>
             @endforelse
         </div>
     </div>
 
     {{-- Section: Daftar Inventaris Barang --}}
-    <div id="sectionInventory" class="bg-white rounded-xl border border-gray-100 shadow-xs p-4 sm:p-6">
+    <div id="sectionInventory" class="bg-white rounded-xl border border-gray-100 shadow-xs p-4 sm:p-6" data-scroll-reveal>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4">
             <div>
                 <h3 class="text-base font-bold text-gray-900">Daftar Inventaris Barang</h3>
-                <p class="text-xs text-gray-500 mt-0.5">Data langsung dari tabel <code class="text-[11px] bg-gray-100 px-1 py-0.5 rounded">inventory_items</code></p>
             </div>
             <div class="relative w-full sm:w-64">
                 <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -262,7 +264,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-10 text-center text-gray-400 text-xs">Belum ada data inventaris barang di database.</td>
+                            <td colspan="5" class="py-10 text-center text-gray-400 text-xs">Belum ada data inventaris barang.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -271,14 +273,13 @@
     </div>
 
     {{-- Section: Riwayat Catatan Terakhir --}}
-    <div id="sectionMovements" class="bg-white rounded-xl border border-gray-100 shadow-xs p-4 sm:p-6 mb-10">
+    <div id="sectionMovements" class="bg-white rounded-xl border border-gray-100 shadow-xs p-4 sm:p-6 mb-10" data-scroll-reveal>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4">
             <div>
                 <h3 class="text-base font-bold text-gray-900">Riwayat Catatan Terakhir</h3>
-                <p class="text-xs text-gray-500 mt-0.5">Log mutasi inventaris dari tabel <code class="text-[11px] bg-gray-100 px-1 py-0.5 rounded">stock_movements</code>.</p>
             </div>
             <button type="button" id="btnExportMovementsCsv" class="self-start sm:self-auto text-xs font-semibold text-gray-500 hover:text-gray-900 transition cursor-pointer">
-                Export CSV
+                Unduh Data (CSV)
             </button>
         </div>
 
@@ -340,7 +341,6 @@
                 <h2 id="stockDrawerTitle" class="text-base font-bold text-gray-900 tracking-tight">
                     Tambah Stok Barang
                 </h2>
-                <p class="text-[11px] text-gray-400 mt-0.5">Terhubung langsung ke API Backend (:8000)</p>
             </div>
         </div>
 
@@ -416,7 +416,7 @@
                 <input type="text"
                        id="inputNama"
                        required
-                       placeholder="Contoh: Bibit Selada Butterhead"
+                       placeholder="Contoh: Bibit Selada Hijau"
                        class="w-full bg-[#f1f5f9]/70 hover:bg-[#f1f5f9] focus:bg-white border border-transparent focus:border-emerald-500 text-[13.5px] text-gray-800 placeholder-gray-400 pl-10 pr-4 py-2.5 rounded-xl transition-all outline-none">
             </div>
         </div>
@@ -459,7 +459,6 @@
                        step="any"
                        placeholder="0"
                        class="w-full bg-[#f1f5f9]/70 hover:bg-[#f1f5f9] focus:bg-white border border-transparent focus:border-emerald-500 text-[13.5px] text-gray-800 placeholder-gray-400 px-3.5 py-2.5 rounded-xl transition-all outline-none">
-                <p class="text-[11px] text-gray-400 mt-1">Barang dengan stok &le; stok minimum otomatis berstatus "Menipis".</p>
             </div>
         </div>
 
@@ -472,7 +471,7 @@
                     </label>
                     <input type="text"
                            id="inputVarietas"
-                           placeholder="Contoh: Grand Rapids"
+                           placeholder="Contoh: Selada Hijau Keriting"
                            class="w-full bg-[#f1f5f9]/70 hover:bg-[#f1f5f9] focus:bg-white border border-transparent focus:border-emerald-500 text-[13.5px] text-gray-800 placeholder-gray-400 px-3.5 py-2.5 rounded-xl transition-all outline-none">
                 </div>
                 <div>
@@ -527,7 +526,7 @@
             </label>
             <textarea id="inputKeterangan"
                       rows="3"
-                      placeholder="Contoh: Greenhouse A - Rak 1 (120 lubang NFT) atau catatan stok"
+                      placeholder="Contoh: Rumah Kaca A - Rak 1 (120 lubang) atau catatan stok"
                       class="w-full bg-[#f1f5f9]/70 hover:bg-[#f1f5f9] focus:bg-white border border-transparent focus:border-emerald-500 text-[13.5px] text-gray-800 placeholder-gray-400 px-3.5 py-2.5 rounded-xl transition-all outline-none resize-none"></textarea>
         </div>
     </form>
@@ -549,16 +548,12 @@
     </div>
 </div>
 
-{{-- Toast Notification --}}
-<div id="stockToastNotification"
-     class="fixed bottom-4 sm:bottom-6 left-4 right-4 sm:left-auto sm:right-6 max-w-sm mx-auto z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 bg-gray-900 text-white text-xs px-4 py-3 rounded-xl shadow-lg pointer-events-none">
-    <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-    </div>
-    <span id="stockToastMessage">Operasi berhasil</span>
-</div>
+<div id="stokInitialData"
+     class="hidden"
+     data-overview="{{ json_encode($overview ?? [], JSON_UNESCAPED_UNICODE) ?: '[]' }}"
+     data-plants="{{ json_encode($plants ?? [], JSON_UNESCAPED_UNICODE) ?: '[]' }}"
+     data-stocks="{{ json_encode($stocks ?? [], JSON_UNESCAPED_UNICODE) ?: '[]' }}"
+     data-movements="{{ json_encode($movements ?? [], JSON_UNESCAPED_UNICODE) ?: '[]' }}"></div>
 
 @push('scripts')
 <script>
@@ -658,10 +653,21 @@
             },
         };
 
-        let overview = @json($overview ?? []);
-        let plants = @json($plants ?? []);
-        let stocks = @json($stocks ?? []);
-        let movements = @json($movements ?? []);
+        const initialDataEl = document.getElementById('stokInitialData');
+        const readInitialJson = (key, fallback) => {
+            const raw = initialDataEl?.dataset?.[key];
+            if (!raw) return fallback;
+            try {
+                return JSON.parse(raw);
+            } catch (_) {
+                return fallback;
+            }
+        };
+
+        let overview = readInitialJson('overview', []);
+        let plants = readInitialJson('plants', []);
+        let stocks = readInitialJson('stocks', []);
+        let movements = readInitialJson('movements', []);
         let searchQuery = '';
 
         // DOM Elements
@@ -669,7 +675,6 @@
         const sectionInventory = document.getElementById('sectionInventory');
         const sectionMovements = document.getElementById('sectionMovements');
         const plantedCardsGrid = document.getElementById('plantedCardsGrid');
-        const plantedCountBadge = document.getElementById('plantedCountBadge');
         const inventoryTableBody = document.getElementById('inventoryTableBody');
         const recentLogsBody = document.getElementById('recentLogsBody');
         const searchStockInput = document.getElementById('searchStockInput');
@@ -715,22 +720,6 @@
         const inputTanggalPanen = document.getElementById('inputTanggalPanen');
         const inputPlantStatus = document.getElementById('inputPlantStatus');
         const inputKeterangan = document.getElementById('inputKeterangan');
-
-        const toast = document.getElementById('stockToastNotification');
-        const toastMsg = document.getElementById('stockToastMessage');
-        let toastTimeout;
-
-        function showToast(message) {
-            if (!toast || !toastMsg) return;
-            clearTimeout(toastTimeout);
-            toastMsg.textContent = message;
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            toast.classList.add('translate-y-0', 'opacity-100');
-            toastTimeout = setTimeout(() => {
-                toast.classList.remove('translate-y-0', 'opacity-100');
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
-        }
 
         function showDrawerError(message) {
             if (!drawerError) return;
@@ -825,9 +814,9 @@
             const varietasCount = Object.keys(overview?.by_varietas || {}).length;
 
             if (statTanamanAktif) statTanamanAktif.textContent = totalLubang > 0 ? formatQty(totalLubang) : String(plants.length);
-            if (statTanamanUnit) statTanamanUnit.textContent = totalLubang > 0 ? 'Lubang Tanam' : 'Batch Aktif';
+            if (statTanamanUnit) statTanamanUnit.textContent = totalLubang > 0 ? 'Lubang Tanam' : 'Tanaman';
             if (statTanamanSub) {
-                statTanamanSub.textContent = `${plants.length} Batch aktif${varietasCount > 0 ? ` (${varietasCount} varietas)` : ''}`;
+                statTanamanSub.textContent = `${plants.length} Tanaman aktif`;
             }
 
             const bibitItems = (stocks || []).filter(s => s.jenis === 'bibit');
@@ -860,11 +849,10 @@
         }
 
         function renderPlantedCards() {
-            if (plantedCountBadge) plantedCountBadge.textContent = `${plants.length} Batch Aktif`;
             if (!plantedCardsGrid) return;
 
             if (!Array.isArray(plants) || plants.length === 0) {
-                plantedCardsGrid.innerHTML = '<div class="col-span-full bg-white rounded-xl border border-gray-100 p-6 text-center text-xs text-gray-400">Belum ada data tanaman yang sedang ditanam di database.</div>';
+                plantedCardsGrid.innerHTML = '<div class="col-span-full bg-white rounded-xl border border-gray-100 p-6 text-center text-xs text-gray-400">Belum ada data tanaman yang sedang ditanam.</div>';
                 return;
             }
 
@@ -876,7 +864,7 @@
                 if (d !== null && d !== undefined) {
                     const num = Number(d);
                     if (num < 0) {
-                        daysText = `Siap panen (${Math.abs(num)} hr lewat)`;
+                        daysText = `Siap panen (${Math.abs(num)} hari lewat)`;
                         daysCls = 'text-emerald-700 font-bold';
                     } else if (num === 0) {
                         daysText = 'Panen hari ini';
@@ -887,21 +875,23 @@
                     }
                 }
                 const statusLabel = String(plant.status || 'aktif').replace(/_/g, ' ');
+                const pNama = String(plant.nama || '').trim();
+                const pKode = String(plant.kode_tanaman || '').trim();
+                const pLabel = (pKode && !/demo/i.test(pKode)) ? (pNama ? `${pKode} — ${pNama}` : pKode) : (pNama || 'Tanaman');
                 return `
                     <div class="bg-white rounded-xl overflow-hidden border border-gray-100 shadow-xs hover:shadow-md transition group flex flex-col">
-                        <div class="relative h-36 w-full overflow-hidden bg-gray-100">
-                            <img src="/images/beds/${img}" alt="${escapeHtml(plant.kode_tanaman)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                            <span class="absolute top-2.5 right-2.5 bg-[#137a46] text-white text-[10px] font-bold px-2.5 py-1 rounded-md shadow-sm">
-                                HST ${escapeHtml(plant.umur_hari ?? 0)}
+                        <div class="relative h-28 sm:h-36 w-full overflow-hidden bg-gray-100">
+                            <img src="/images/beds/${img}" alt="${escapeHtml(pLabel)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <span class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 bg-[#137a46] text-white text-[10px] font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md shadow-sm">
+                                ${escapeHtml(plant.umur_hari ?? 0)} Hari
                             </span>
                         </div>
-                        <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between">
                             <div>
-                                <div class="flex items-center justify-between gap-2">
-                                    <h3 class="font-bold text-gray-900 text-sm">${escapeHtml(plant.kode_tanaman)}</h3>
-                                    <span class="text-xs ${daysCls}">${escapeHtml(daysText)}</span>
+                                <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                                    <h3 class="font-bold text-gray-900 text-xs sm:text-sm">${escapeHtml(pLabel)}</h3>
+                                    <span class="text-[11px] sm:text-xs ${daysCls}">${escapeHtml(daysText)}</span>
                                 </div>
-                                <p class="text-xs font-medium text-gray-700 mt-1">${escapeHtml(plant.nama)}${plant.varietas ? ' · ' + escapeHtml(plant.varietas) : ''}</p>
                                 <p class="text-[11px] text-gray-500 mt-1 line-clamp-2">${escapeHtml(plant.keterangan || '-')}</p>
                             </div>
                             <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100">
@@ -936,7 +926,7 @@
                 inventoryTableBody.innerHTML = `
                     <tr>
                         <td colspan="5" class="py-10 text-center text-gray-400 text-xs">
-                            ${searchQuery.trim() ? `Tidak ada barang yang cocok dengan "${escapeHtml(searchQuery)}".` : 'Belum ada data inventaris barang di database.'}
+                            ${searchQuery.trim() ? `Tidak ada barang yang cocok dengan "${escapeHtml(searchQuery)}".` : 'Belum ada data inventaris barang.'}
                         </td>
                     </tr>`;
                 return;
@@ -1143,20 +1133,22 @@
                 if (delBtn) {
                     const id = parseInt(delBtn.dataset.deleteId, 10);
                     const item = stocks.find(s => Number(s.id) === id);
-                    if (!item || !confirm(`Apakah Anda yakin ingin menghapus "${item.nama_barang}" dari database?`)) return;
+                    if (!item) return;
 
-                    try {
-                        const res = await apiRequest(`/stocks/${id}`, { method: 'DELETE' });
-                        if (!res) return;
-                        if (res.ok) {
-                            await syncStockPageWithApi();
-                            showToast(`"${item.nama_barang}" berhasil dihapus.`);
-                        } else {
-                            showToast(extractApiError(res.json, 'Gagal menghapus barang inventaris.'));
-                        }
-                    } catch (_) {
-                        showToast('Gagal terhubung ke Backend API (port 8000).');
-                    }
+                    window.hidaraConfirmDelete({
+                        title: 'Hapus Barang Inventaris?',
+                        prefix: 'Barang ',
+                        subject: item.nama_barang,
+                        onConfirm: async () => {
+                            try {
+                                const res = await apiRequest(`/stocks/${id}`, { method: 'DELETE' });
+                                if (!res) return;
+                                if (res.ok) {
+                                    await syncStockPageWithApi();
+                                }
+                            } catch (_) {}
+                        },
+                    });
                 }
             });
         }
@@ -1176,20 +1168,23 @@
                 if (delBtn) {
                     const id = parseInt(delBtn.dataset.deletePlantId, 10);
                     const plant = plants.find(p => Number(p.id) === id);
-                    if (!plant || !confirm(`Apakah Anda yakin ingin menghapus tanaman ${plant.kode_tanaman}?`)) return;
+                    if (!plant) return;
+                    const pLabel = (plant.kode_tanaman && !/demo/i.test(plant.kode_tanaman)) ? plant.kode_tanaman : (plant.nama || 'Tanaman');
 
-                    try {
-                        const res = await apiRequest(`/plants/${id}`, { method: 'DELETE' });
-                        if (!res) return;
-                        if (res.ok) {
-                            await syncStockPageWithApi();
-                            showToast(`Tanaman ${plant.kode_tanaman} berhasil dihapus.`);
-                        } else {
-                            showToast(extractApiError(res.json, 'Gagal menghapus data tanaman.'));
-                        }
-                    } catch (_) {
-                        showToast('Gagal terhubung ke Backend API (port 8000).');
-                    }
+                    window.hidaraConfirmDelete({
+                        title: 'Hapus Data Tanaman?',
+                        prefix: 'Data tanaman ',
+                        subject: pLabel,
+                        onConfirm: async () => {
+                            try {
+                                const res = await apiRequest(`/plants/${id}`, { method: 'DELETE' });
+                                if (!res) return;
+                                if (res.ok) {
+                                    await syncStockPageWithApi();
+                                }
+                            } catch (_) {}
+                        },
+                    });
                 }
             });
         }
@@ -1246,7 +1241,6 @@
                         if (res.ok) {
                             await syncStockPageWithApi();
                             closeStockDrawer();
-                            showToast(mode === 'tambah' ? `Batch "${nama}" berhasil ditambahkan!` : `Data "${nama}" berhasil diperbarui!`);
                         } else {
                             showDrawerError(extractApiError(res.json, 'Gagal menyimpan data tanaman.'));
                         }
@@ -1291,7 +1285,6 @@
                             if (res.ok) {
                                 await syncStockPageWithApi();
                                 closeStockDrawer();
-                                showToast(`"${nama}" berhasil ditambahkan ke database!`);
                             } else {
                                 showDrawerError(extractApiError(res.json, 'Gagal menambahkan stok barang.'));
                             }
@@ -1304,7 +1297,7 @@
                                 stok_minimum: minQty,
                                 jumlah_stok: qty,
                                 keterangan: keterangan || null,
-                                keterangan_pergerakan: keterangan || `Penyesuaian stok ${nama} via web admin`,
+                                keterangan_pergerakan: keterangan || `Penyesuaian stok ${nama}`,
                             };
                             const res = await apiRequest(`/stocks/${id}`, {
                                 method: 'PUT',
@@ -1315,14 +1308,13 @@
                             if (res.ok) {
                                 await syncStockPageWithApi();
                                 closeStockDrawer();
-                                showToast(`Perubahan pada "${nama}" berhasil disimpan!`);
                             } else {
                                 showDrawerError(extractApiError(res.json, 'Gagal memperbarui stok barang.'));
                             }
                         }
                     }
                 } catch (_) {
-                    showDrawerError('Tidak dapat terhubung ke server Backend API (port 8000).');
+                    showDrawerError('Tidak dapat terhubung ke layanan server. Silakan coba lagi.');
                 } finally {
                     setSubmitLoading(false, mode);
                 }

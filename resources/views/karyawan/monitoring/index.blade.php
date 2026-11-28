@@ -1,11 +1,10 @@
 @extends('layouts.karyawan', ['active' => 'monitoring'])
 
-@section('title', 'Monitoring & Log Pertumbuhan')
+@section('title', 'Pemantauan & Catatan Pertumbuhan')
 
 @section('content')
 @php
-    $bedImages = ['bed_a01.jpg', 'bed_a02.jpg', 'bed_b01.jpg', 'bed_b02.jpg'];
-    $activePlants = $metrics['active_plants'] ?? [];
+    $dropdownPlants = array_values($metrics['active_plants'] ?? []);
     $firstChartData = ($firstPlantId !== null && isset($plantCharts[$firstPlantId])) ? $plantCharts[$firstPlantId] : [
         'records' => [],
         'meta' => [],
@@ -28,6 +27,17 @@
     $initialRecords = $firstChartData['records'] ?? [];
     $initialMeta = $firstChartData['meta'] ?? [];
     $latestInitialRec = count($initialRecords) > 0 ? $initialRecords[count($initialRecords) - 1] : null;
+    $plantLabel = static function (?array $plant): string {
+        if (!$plant) {
+            return 'Tanaman';
+        }
+        $nama = trim((string) ($plant['nama'] ?? $plant['nama_tanaman'] ?? ''));
+        if ($nama !== '') {
+            return $nama;
+        }
+        $kode = trim((string) ($plant['kode_tanaman'] ?? ''));
+        return ($kode !== '' && stripos($kode, 'demo') === false) ? $kode : 'Tanaman';
+    };
 @endphp
 
 <div class="space-y-6 max-w-7xl mx-auto pb-12">
@@ -39,23 +49,22 @@
     @endif
 
     {{-- Header Section --}}
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
-            <h1 class="text-2xl sm:text-[26px] font-bold text-gray-900 tracking-tight">Monitoring &amp; Log Pertumbuhan</h1>
-            <p class="text-xs text-gray-500 mt-0.5">Kurva pertumbuhan &amp; log observasi lapangan aktual dari tabel <code class="text-[11px] bg-gray-100 px-1 py-0.5 rounded">growth_records</code></p>
+            <h1 class="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">Pemantauan &amp; Catatan Pertumbuhan</h1>
         </div>
-        <div class="flex items-center gap-2.5 flex-wrap">
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
             <button type="button"
                     onclick="exportSummary()"
-                    class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#eef4f8] hover:bg-[#e2edf5] text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer active:scale-95 border border-slate-200/70 shadow-2xs">
+                    class="inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-[#eef4f8] hover:bg-[#e2edf5] text-slate-700 text-xs sm:text-[13px] font-semibold transition cursor-pointer active:scale-95 border border-slate-200/70 shadow-2xs">
                 <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                 </svg>
-                <span>Export Ringkasan</span>
+                <span>Unduh Ringkasan</span>
             </button>
             <button type="button"
                     onclick="openLogModal('tambah')"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0e5f38] hover:bg-[#0b4e2e] text-white text-xs sm:text-sm font-semibold shadow-xs hover:shadow transition cursor-pointer active:scale-95">
+                    class="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#0e5f38] hover:bg-[#0b4e2e] text-white text-xs sm:text-[13px] font-semibold shadow-xs hover:shadow transition cursor-pointer active:scale-95">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                 </svg>
@@ -65,129 +74,70 @@
     </div>
 
     {{-- Metric Cards (4 Cards) --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs hover:shadow-md transition">
-            <div class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">TOTAL BATCH AKTIF</div>
-            <div class="mt-2 flex items-baseline gap-2">
-                <span id="statBatchAktif" class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $metrics['active_count'] ?? 0 }}</span>
-                <span class="text-sm font-semibold text-gray-500">Batch</span>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" data-scroll-grid>
+        <div class="bg-white rounded-xl border border-gray-100 p-3.5 sm:p-5 shadow-xs hover:shadow-sm transition">
+            <div class="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">BATCH AKTIF</div>
+            <div class="mt-1.5 sm:mt-2 flex items-baseline gap-1 sm:gap-1.5 flex-wrap">
+                <span id="statBatchAktif" class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">{{ $metrics['active_count'] ?? 0 }}</span>
+                <span class="text-xs text-gray-500">Batch</span>
             </div>
-            <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs gap-2">
-                <span id="statBatchSub1" class="text-emerald-600 font-medium">{{ $metrics['batch_sub1'] ?? '-' }}</span>
-                <span id="statBatchSub2" class="text-gray-400">{{ $metrics['batch_sub2'] ?? '0 Log Tercatat' }}</span>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs hover:shadow-md transition">
-            <div class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">POPULASI DITANAM</div>
-            <div class="mt-2 flex items-baseline gap-2">
-                <span id="statPopulasi" class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $metrics['populasi_value'] ?? '0' }}</span>
-                <span id="statPopulasiUnit" class="text-sm font-semibold text-gray-500">{{ $metrics['populasi_unit'] ?? 'Lubang' }}</span>
-            </div>
-            <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs gap-2">
-                <span id="statPopulasiSub1" class="text-emerald-700 font-medium">{{ $metrics['populasi_sub1'] ?? '-' }}</span>
-                <span id="statPopulasiSub2" class="text-gray-400 truncate">{{ $metrics['populasi_sub2'] ?? '-' }}</span>
+            <div class="mt-2.5 sm:mt-3">
+                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <span id="statBatchSub1">{{ $metrics['batch_sub1'] ?? '-' }}</span>
+                </span>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs hover:shadow-md transition">
-            <div class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">ESTIMASI PANEN</div>
-            <div class="mt-2 flex items-baseline gap-2">
-                <span id="statSiapPanen" class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $metrics['panen_value'] ?? '0.0' }}</span>
-                <span id="statSiapPanenUnit" class="text-sm font-semibold text-gray-500">{{ $metrics['panen_unit'] ?? 'kg' }}</span>
+        <div class="bg-white rounded-xl border border-gray-100 p-3.5 sm:p-5 shadow-xs hover:shadow-sm transition">
+            <div class="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">POPULASI DITANAM</div>
+            <div class="mt-1.5 sm:mt-2 flex items-baseline gap-1 sm:gap-1.5 flex-wrap">
+                <span id="statPopulasi" class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">{{ $metrics['populasi_value'] ?? '0' }}</span>
+                <span id="statPopulasiUnit" class="text-xs text-gray-500">{{ $metrics['populasi_unit'] ?? 'Lubang' }}</span>
             </div>
-            <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs gap-2">
-                <span id="statSiapPanenSub1" class="text-emerald-700 font-medium">{{ $metrics['panen_sub1'] ?? '-' }}</span>
-                <span id="statSiapPanenSub2" class="text-gray-400">{{ $metrics['panen_sub2'] ?? '-' }}</span>
+            <div class="mt-2.5 sm:mt-3">
+                <span id="statPopulasiSub1" class="text-[11px] font-semibold text-emerald-600">{{ $metrics['populasi_sub1'] ?? '-' }}</span>
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs hover:shadow-md transition">
-            <div class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">RATA-RATA KESEHATAN</div>
-            <div class="mt-2 flex items-baseline gap-1">
-                <span id="statKesehatan" class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $metrics['health_value'] ?? '0.0' }}</span>
-                <span class="text-lg font-bold text-gray-600">%</span>
+        <div class="bg-white rounded-xl border border-gray-100 p-3.5 sm:p-5 shadow-xs hover:shadow-sm transition">
+            <div class="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">ESTIMASI PANEN</div>
+            <div class="mt-1.5 sm:mt-2 flex items-baseline gap-1 sm:gap-1.5 flex-wrap">
+                <span id="statSiapPanen" class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">{{ $metrics['panen_value'] ?? '0.0' }}</span>
+                <span id="statSiapPanenUnit" class="text-xs text-gray-500">{{ $metrics['panen_unit'] ?? 'kg' }}</span>
             </div>
-            <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs gap-2">
-                <span id="statKesehatanSub1" class="text-emerald-600 font-semibold">{{ $metrics['health_sub1'] ?? '-' }}</span>
-                <span id="statKesehatanSub2" class="text-gray-400">{{ $metrics['health_sub2'] ?? '-' }}</span>
+            <div class="mt-2.5 sm:mt-3">
+                <span id="statSiapPanenSub1" class="text-[11px] font-semibold text-emerald-600 truncate block">{{ $metrics['panen_sub1'] ?? '-' }}</span>
             </div>
         </div>
-    </div>
 
-    {{-- Status Bedeng Aktif Section --}}
-    <div class="bg-white rounded-2xl border border-gray-100 p-5 sm:p-6 shadow-xs">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-            <div>
-                <h2 class="text-base sm:text-lg font-bold text-gray-900 tracking-tight">Status Bedeng &amp; Batch Aktif</h2>
-                <p class="text-xs text-gray-500">Klik kartu batch untuk menampilkan kurva pertumbuhannya pada grafik</p>
+        <div class="bg-white rounded-xl border border-gray-100 p-3.5 sm:p-5 shadow-xs hover:shadow-sm transition">
+            <div class="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">KESEHATAN TANAMAN</div>
+            <div class="mt-1.5 sm:mt-2 flex items-baseline gap-1 sm:gap-1.5 flex-wrap">
+                <span id="statKesehatan" class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">{{ $metrics['health_value'] ?? '0.0' }}</span>
+                <span class="text-xs text-gray-500">%</span>
             </div>
-            <a href="#tableSection" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0e5f38] hover:text-[#0b4e2e] transition">
-                <span>Lihat Log Pertumbuhan</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                </svg>
-            </a>
-        </div>
-
-        <div id="activeBedsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            @forelse($activePlants as $idx => $p)
-                @php
-                    $img = $bedImages[$idx % count($bedImages)];
-                    $days = $p['hari_menuju_panen'] ?? null;
-                    $latest = is_array($p['latest_growth_record'] ?? null) ? $p['latest_growth_record'] : null;
-                    $panenBadge = $days === null ? '-' : ($days < 0 ? 'Siap Panen' : ($days === 0 ? 'Hari Ini' : $days . ' Hari Lagi'));
-                @endphp
-                <div onclick="selectChartPlant({{ $p['id'] }})" class="group bg-white rounded-xl border border-gray-100 overflow-hidden hover:border-emerald-300 hover:shadow-md transition cursor-pointer">
-                    <div class="relative h-36 bg-gray-100 overflow-hidden">
-                        <img src="/images/beds/{{ $img }}" alt="{{ $p['kode_tanaman'] }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                        <span class="absolute top-2.5 right-2.5 bg-[#0e5f38]/90 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-xs">
-                            HST {{ $p['umur_hari'] ?? 0 }}
-                        </span>
-                    </div>
-                    <div class="p-3.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-bold text-gray-900 text-sm">{{ $p['kode_tanaman'] }}</span>
-                            <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full capitalize">{{ str_replace('_', ' ', (string) ($p['status'] ?? 'aktif')) }}</span>
-                        </div>
-                        <p class="text-xs text-gray-600 mt-1">{{ $p['nama'] }}{{ !empty($p['varietas']) ? ' · ' . $p['varietas'] : '' }}</p>
-                        @if($latest)
-                            <p class="text-[11px] font-medium text-emerald-700 mt-1">
-                                {{ number_format((float) ($latest['tinggi_cm'] ?? 0), 2) }} cm · {{ number_format((float) ($latest['berat_gram'] ?? 0), 2) }} g
-                            </p>
-                        @endif
-                        <div class="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-                            <span>Est. Panen:</span>
-                            <span class="font-medium text-gray-800">{{ $p['tanggal_panen'] ?? '-' }} ({{ $panenBadge }})</span>
-                        </div>
-                    </div>
-                </div>
-            @empty
-                <div class="col-span-full py-6 text-center text-xs text-gray-400">Belum ada batch tanaman aktif.</div>
-            @endforelse
+            <div class="mt-2.5 sm:mt-3">
+                <span id="statKesehatanSub1" class="text-[11px] font-semibold text-emerald-600">{{ $metrics['health_sub1'] ?? '-' }}</span>
+            </div>
         </div>
     </div>
 
     {{-- Growth Curve Chart --}}
-    <div id="chartSection" class="bg-white rounded-2xl border border-gray-100 p-5 sm:p-6 shadow-xs">
+    <div id="chartSection" class="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6 shadow-xs" data-scroll-reveal="scale">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
             <div>
-                <h2 class="text-base sm:text-lg font-bold text-gray-900 tracking-tight">Kurva Pertumbuhan Tajuk &amp; Bobot Biomassa (HST)</h2>
-                <p id="chartPlantDesc" class="text-xs text-gray-500 mt-0.5">
-                    @if($firstPlant)
-                        {{ $firstPlant['kode_tanaman'] }} • {{ $firstPlant['nama'] }} ({{ $firstPlant['varietas'] ?? '-' }}) — {{ $firstPlant['keterangan'] ?? '' }}
-                    @else
-                        Pilih batch tanaman untuk melihat kurva pertumbuhan
-                    @endif
-                </p>
+                <h2 class="text-base font-bold text-gray-900 tracking-tight">Grafik Pertumbuhan Tinggi Tanaman</h2>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
                 <select id="chartBedengSelect"
                         onchange="updateChartData()"
                         class="px-3.5 py-1.5 bg-[#f8fafc] border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38] transition cursor-pointer">
-                    @foreach($plants ?? [] as $p)
+                    @foreach($dropdownPlants as $p)
                         <option value="{{ $p['id'] }}" {{ (int) ($p['id'] ?? 0) === (int) ($firstPlantId ?? 0) ? 'selected' : '' }}>
-                            {{ $p['kode_tanaman'] }}{{ !empty($p['varietas']) ? ' (' . $p['varietas'] . ')' : '' }}
+                            {{ $plantLabel($p) }}
                         </option>
                     @endforeach
                 </select>
@@ -271,46 +221,36 @@
                     <circle cx="670" cy="14" r="4" fill="#0e5f38"/>
                     <text x="680" y="18" class="text-[11px] fill-gray-600 font-medium">Tinggi Aktual</text>
                     <line x1="765" y1="14" x2="788" y2="14" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/>
-                    <text x="795" y="18" class="text-[11px] fill-gray-500">Kurva Ideal</text>
+                    <text x="795" y="18" class="text-[11px] fill-gray-500">Target Ideal</text>
                 </svg>
             </div>
         </div>
 
         {{-- Chart Key Statistics --}}
-        <div class="mt-4 pt-4 border-t border-gray-100 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div class="mt-4 pt-4 border-t border-gray-100 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 text-xs">
             <div class="bg-gray-50 rounded-xl p-3">
-                <span class="text-gray-400 block text-[11px]">Tinggi Tajuk Terakhir</span>
+                <span class="text-gray-400 block text-[11px]">Tinggi Terakhir</span>
                 <span id="statChartHeight" class="text-sm font-bold text-gray-900 mt-0.5 block">
-                    {{ $latestInitialRec && isset($latestInitialRec['tinggi_cm']) ? number_format((float) $latestInitialRec['tinggi_cm'], 2) . ' cm (H-' . ($latestInitialRec['umur_tanaman'] ?? '-') . ')' : '-' }}
+                    {{ $latestInitialRec && isset($latestInitialRec['tinggi_cm']) ? number_format((float) $latestInitialRec['tinggi_cm'], 2) . ' cm (Hari ' . ($latestInitialRec['umur_tanaman'] ?? '-') . ')' : '-' }}
                 </span>
             </div>
             <div class="bg-gray-50 rounded-xl p-3">
-                <span class="text-gray-400 block text-[11px]">Kenaikan &amp; Laju Rerata</span>
-                <span id="statChartRate" class="text-sm font-bold text-emerald-600 mt-0.5 block">
-                    @if(isset($initialMeta['tinggi_gain_cm']))
-                        +{{ number_format((float) $initialMeta['tinggi_gain_cm'], 2) }} cm (+{{ number_format((float) ($initialMeta['avg_daily_height_growth_cm'] ?? 0), 2) }} cm/hr)
-                    @else
-                        -
-                    @endif
-                </span>
-            </div>
-            <div class="bg-gray-50 rounded-xl p-3">
-                <span class="text-gray-400 block text-[11px]">Biomassa &amp; Daun Terakhir</span>
+                <span class="text-gray-400 block text-[11px]">Berat &amp; Daun</span>
                 <span id="statChartBiomass" class="text-sm font-bold text-gray-900 mt-0.5 block">
-                    {{ $latestInitialRec ? (number_format((float) ($latestInitialRec['berat_gram'] ?? 0), 2) . ' g (' . ($latestInitialRec['jumlah_daun'] ?? '-') . ' helai)') : '-' }}
+                    {{ $latestInitialRec ? (number_format((float) ($latestInitialRec['berat_gram'] ?? 0), 2) . ' g (' . ($latestInitialRec['jumlah_daun'] ?? '-') . ' daun)') : '-' }}
                 </span>
             </div>
-            <div class="bg-gray-50 rounded-xl p-3">
-                <span class="text-gray-400 block text-[11px]">Parameter Nutrisi Terkini</span>
+            <div class="col-span-2 sm:col-span-1 bg-gray-50 rounded-xl p-3">
+                <span class="text-gray-400 block text-[11px]">Kondisi Air</span>
                 <span id="statChartWater" class="text-sm font-bold text-[#0e5f38] mt-0.5 block">
-                    {{ $latestInitialRec ? ('pH ' . ($latestInitialRec['ph_air'] ?? '-') . ' • EC ' . ($latestInitialRec['ec'] ?? '-') . ' mS/cm') : '-' }}
+                    {{ $latestInitialRec ? ('pH ' . ($latestInitialRec['ph_air'] ?? '-') . ' • EC ' . ($latestInitialRec['ec'] ?? '-')) : '-' }}
                 </span>
             </div>
         </div>
     </div>
 
     {{-- Log Pertumbuhan Table Section --}}
-    <div id="tableSection" class="bg-white rounded-2xl border border-gray-100 p-5 sm:p-6 shadow-xs">
+    <div id="tableSection" class="bg-white rounded-2xl border border-gray-100 p-5 sm:p-6 shadow-xs" data-scroll-reveal>
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-5 border-b border-gray-100">
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 max-w-2xl">
                 <div class="relative flex-1">
@@ -321,24 +261,24 @@
                     </div>
                     <input type="text"
                            id="batchSearchInput"
-                           placeholder="Cari kode tanaman, catatan, atau petugas..."
+                           placeholder="Cari nama tanaman atau catatan..."
                            class="w-full pl-10 pr-4 py-2 bg-[#f8fafc] border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38] transition">
                 </div>
 
                 <select id="bedengFilter"
                         class="px-3 py-2 bg-[#f8fafc] border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38] transition cursor-pointer">
-                    <option value="">Semua Batch Tanaman</option>
-                    @foreach($plants ?? [] as $p)
-                        <option value="{{ $p['id'] }}">{{ $p['kode_tanaman'] }} ({{ $p['varietas'] ?? $p['nama'] }})</option>
+                    <option value="">Semua Tanaman</option>
+                    @foreach($dropdownPlants as $p)
+                        <option value="{{ $p['id'] }}">{{ $plantLabel($p) }}</option>
                     @endforeach
                 </select>
 
                 <select id="faseFilter"
                         class="px-3 py-2 bg-[#f8fafc] border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38] transition cursor-pointer">
-                    <option value="">Semua Umur (HST)</option>
-                    <option value="awal">Awal (0 - 14 HST)</option>
-                    <option value="tengah">Vegetatif (15 - 25 HST)</option>
-                    <option value="panen">Menjelang Panen (26+ HST)</option>
+                    <option value="">Semua Umur</option>
+                    <option value="awal">Awal (0 - 14 Hari)</option>
+                    <option value="tengah">Pertumbuhan (15 - 25 Hari)</option>
+                    <option value="panen">Menjelang Panen (26+ Hari)</option>
                 </select>
             </div>
 
@@ -347,7 +287,7 @@
                     Batch Aktif
                 </button>
                 <button type="button" id="tabFinished" onclick="setTabStatus('semua')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-gray-600 hover:text-gray-900 transition cursor-pointer">
-                    Semua Log ({{ count($growthLogs ?? []) }})
+                    Semua Catatan ({{ count($growthLogs ?? []) }})
                 </button>
             </div>
         </div>
@@ -357,43 +297,42 @@
                 <table class="min-w-full text-left text-xs sm:text-sm">
                     <thead>
                         <tr class="border-b border-gray-100 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                            <th scope="col" class="py-3.5 pr-4">BATCH TANAMAN</th>
-                            <th scope="col" class="py-3.5 px-4">TANGGAL &amp; UMUR (HST)</th>
-                            <th scope="col" class="py-3.5 px-4">MORFOLOGI</th>
-                            <th scope="col" class="py-3.5 px-4">AIR &amp; CATATAN</th>
-                            <th scope="col" class="py-3.5 pl-4 text-right">TINDAKAN</th>
+                            <th scope="col" class="py-4 pr-5 min-w-[175px] whitespace-nowrap">TANAMAN</th>
+                            <th scope="col" class="py-4 px-5 min-w-[185px] whitespace-nowrap">TANGGAL &amp; UMUR</th>
+                            <th scope="col" class="py-4 px-5 min-w-[195px] whitespace-nowrap">TINGGI &amp; BERAT</th>
+                            <th scope="col" class="py-4 px-5 min-w-[230px] whitespace-nowrap">AIR &amp; CATATAN</th>
+                            <th scope="col" class="py-4 pl-5 min-w-[125px] text-right whitespace-nowrap">TINDAKAN</th>
                         </tr>
                     </thead>
                     <tbody id="batchTableBody" class="divide-y divide-gray-100 text-gray-700">
                         @forelse(array_slice($growthLogs ?? [], 0, 8) as $log)
                             <tr class="hover:bg-gray-50/70 transition group">
-                                <td class="py-4 pr-4">
-                                    <div class="font-bold text-gray-900">{{ $log['kode_tanaman'] }} — {{ $log['nama_tanaman'] }}</div>
-                                    <div class="text-[11px] text-gray-400 mt-0.5">{{ $log['varietas'] ?? '-' }} • {{ $log['recorded_by_nama'] ?? 'Staf' }}</div>
+                                <td class="py-4.5 pr-5 min-w-[175px]">
+                                    <div class="font-bold text-gray-900 whitespace-nowrap">{{ $plantLabel($log) }}</div>
                                 </td>
-                                <td class="py-4 px-4">
-                                    <div class="font-medium text-gray-900">{{ !empty($log['tanggal_pengamatan']) ? \Carbon\Carbon::parse($log['tanggal_pengamatan'])->format('d M Y, H:i') : '-' }}</div>
-                                    <div class="text-[11px] font-semibold text-emerald-600 mt-0.5">HST {{ $log['umur_tanaman'] ?? '-' }}</div>
+                                <td class="py-4.5 px-5 min-w-[185px]">
+                                    <div class="font-medium text-gray-900 whitespace-nowrap">{{ !empty($log['tanggal_pengamatan']) ? \Carbon\Carbon::parse($log['tanggal_pengamatan'])->format('d M Y, H:i') : '-' }}</div>
+                                    <div class="text-[11px] font-semibold text-emerald-600 mt-1 whitespace-nowrap">Hari ke-{{ $log['umur_tanaman'] ?? '-' }}</div>
                                 </td>
-                                <td class="py-4 px-4">
-                                    <div class="font-bold text-emerald-700">{{ isset($log['tinggi_cm']) ? number_format((float) $log['tinggi_cm'], 2) . ' cm' : '-' }} • {{ isset($log['berat_gram']) ? number_format((float) $log['berat_gram'], 2) . ' g' : '-' }}</div>
-                                    <div class="text-[11px] text-gray-400 mt-0.5">{{ $log['jumlah_daun'] ?? '-' }} helai daun</div>
+                                <td class="py-4.5 px-5 min-w-[195px]">
+                                    <div class="font-bold text-emerald-700 whitespace-nowrap">{{ isset($log['tinggi_cm']) ? number_format((float) $log['tinggi_cm'], 2) . ' cm' : '-' }} • {{ isset($log['berat_gram']) ? number_format((float) $log['berat_gram'], 2) . ' g' : '-' }}</div>
+                                    <div class="text-[11px] text-gray-400 mt-1 whitespace-nowrap">{{ $log['jumlah_daun'] ?? '-' }} helai daun</div>
                                 </td>
-                                <td class="py-4 px-4">
-                                    <div class="font-semibold text-gray-800">pH {{ $log['ph_air'] ?? '-' }} • EC {{ $log['ec'] ?? '-' }}</div>
-                                    <div class="text-[11px] text-gray-400 mt-0.5">{{ $log['catatan'] ?? '-' }}</div>
+                                <td class="py-4.5 px-5 min-w-[230px]">
+                                    <div class="font-semibold text-gray-800 whitespace-nowrap">pH {{ $log['ph_air'] ?? '-' }} • EC {{ $log['ec'] ?? '-' }}</div>
+                                    <div class="text-[11px] text-gray-400 mt-1 truncate max-w-[220px]" title="{{ $log['catatan'] ?? '-' }}">{{ $log['catatan'] ?? '-' }}</div>
                                 </td>
-                                <td class="py-4 pl-4 text-right">
-                                    <div class="inline-flex items-center gap-1.5 justify-end">
-                                        <button type="button" onclick="showLogDetail({{ $log['id'] }})" class="p-1.5 text-gray-400 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition cursor-pointer">Detail</button>
-                                        <button type="button" onclick="editLog({{ $log['id'] }})" class="p-1.5 text-gray-400 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition cursor-pointer">Edit</button>
-                                        <button type="button" onclick="deleteLog({{ $log['plant_id'] }}, {{ $log['id'] }})" class="p-1.5 text-gray-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition cursor-pointer">Hapus</button>
+                                <td class="py-4.5 pl-5 min-w-[125px] text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-2 justify-end">
+                                        <button type="button" data-id="{{ $log['id'] }}" onclick="showLogDetail(this.dataset.id)" class="p-1.5 text-gray-400 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition cursor-pointer">Detail</button>
+                                        <button type="button" data-id="{{ $log['id'] }}" onclick="editLog(this.dataset.id)" class="p-1.5 text-gray-400 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition cursor-pointer">Edit</button>
+                                        <button type="button" data-plant-id="{{ $log['plant_id'] }}" data-id="{{ $log['id'] }}" onclick="deleteLog(this.dataset.plantId, this.dataset.id)" class="p-1.5 text-gray-400 hover:text-red-700 hover:bg-red-50 rounded-lg transition cursor-pointer">Hapus</button>
                                     </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="py-8 text-center text-gray-400 text-xs">Belum ada log observasi pertumbuhan di database.</td>
+                                <td colspan="5" class="py-8 text-center text-gray-400 text-xs">Belum ada catatan pengamatan pertumbuhan.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -402,7 +341,7 @@
         </div>
 
         <div class="mt-4 pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-gray-500">
-            <div id="tableInfo">Menampilkan {{ min(8, count($growthLogs ?? [])) }} dari {{ count($growthLogs ?? []) }} log pertumbuhan</div>
+            <div id="tableInfo">Menampilkan {{ min(8, count($growthLogs ?? [])) }} dari {{ count($growthLogs ?? []) }} catatan pertumbuhan</div>
             <div class="flex items-center gap-1 self-center sm:self-auto">
                 <button type="button" id="btnPrevLog" class="px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Sebelumnya</button>
                 <div id="logPageButtons" class="flex items-center gap-1"></div>
@@ -424,7 +363,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
                         </svg>
                     </div>
-                    <h3 id="logModalTitle" class="text-base font-bold text-gray-900">Catat Log Pertumbuhan Harian</h3>
+                    <h3 id="logModalTitle" class="text-base font-bold text-gray-900">Catat Pertumbuhan Harian</h3>
                 </div>
                 <button type="button" onclick="closeLogModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg transition cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -443,8 +382,8 @@
                     <div>
                         <label for="logPlantId" class="block text-xs font-semibold text-gray-700 mb-1">Batch Tanaman <span class="text-rose-500">*</span></label>
                         <select id="logPlantId" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38]">
-                            @foreach($plants ?? [] as $p)
-                                <option value="{{ $p['id'] }}">{{ $p['kode_tanaman'] }} — {{ $p['nama'] }}</option>
+                            @foreach($dropdownPlants as $p)
+                                <option value="{{ $p['id'] }}">{{ $plantLabel($p) }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -456,7 +395,7 @@
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div>
-                        <label for="logHst" class="block text-xs font-semibold text-gray-700 mb-1">HST (opsional)</label>
+                        <label for="logHst" class="block text-xs font-semibold text-gray-700 mb-1">Umur (Hari)</label>
                         <input type="number" id="logHst" min="0" max="365" placeholder="Otomatis" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0e5f38]/20 focus:border-[#0e5f38]">
                     </div>
                     <div>
@@ -499,7 +438,7 @@
 
                 <div class="pt-3 border-t border-gray-100 flex items-center justify-end gap-2.5">
                     <button type="button" onclick="closeLogModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 transition cursor-pointer">Batal</button>
-                    <button type="submit" id="btnSaveLog" class="px-4 py-2 rounded-xl bg-[#0e5f38] hover:bg-[#0b4e2e] text-white text-xs font-semibold transition cursor-pointer shadow-xs disabled:opacity-60">Simpan Log</button>
+                    <button type="submit" id="btnSaveLog" class="px-4 py-2 rounded-xl bg-[#0e5f38] hover:bg-[#0b4e2e] text-white text-xs font-semibold transition cursor-pointer shadow-xs disabled:opacity-60">Simpan Catatan</button>
                 </div>
             </form>
         </div>
@@ -512,7 +451,7 @@
     <div class="fixed inset-0 z-10 overflow-y-auto p-4 flex items-center justify-center">
         <div class="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 text-left">
             <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-                <h3 class="text-base font-bold text-gray-900" id="detailLogTitle">Detail Log Pertumbuhan</h3>
+                <h3 class="text-base font-bold text-gray-900" id="detailLogTitle">Detail Catatan Pertumbuhan</h3>
                 <button type="button" onclick="closeDetailLogModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg transition cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -527,12 +466,14 @@
     </div>
 </div>
 
-{{-- Toast Notification --}}
-<div id="monitoringToastNotification"
-     class="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 max-w-sm z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-2.5 bg-gray-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg pointer-events-none">
-    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-    <span id="monitoringToastMessage">Berhasil</span>
-</div>
+<div id="monitoringInitialData"
+     class="hidden"
+     data-plants="{{ json_encode($plants ?? [], JSON_UNESCAPED_UNICODE) ?: '[]' }}"
+     data-plant-charts="{{ json_encode($plantCharts ?? [], JSON_UNESCAPED_UNICODE) ?: '{}' }}"
+     data-growth-logs="{{ json_encode($growthLogs ?? [], JSON_UNESCAPED_UNICODE) ?: '[]' }}"
+     data-diagnosis-items="{{ json_encode($diagnosisItems ?? [], JSON_UNESCAPED_UNICODE) ?: '[]' }}"
+     data-diagnosis-stats="{{ json_encode($diagnosisStats ?? [], JSON_UNESCAPED_UNICODE) ?: '{}' }}"></div>
+
 @endsection
 
 @push('scripts')
@@ -542,19 +483,44 @@
 
     const apiHost = window.location.hostname === '127.0.0.1' ? '127.0.0.1' : 'localhost';
     const BE_API_URL = `http://${apiHost}:8000/api/v1`;
-    const BED_IMAGES = ['bed_a01.jpg', 'bed_a02.jpg', 'bed_b01.jpg', 'bed_b02.jpg'];
     const ACTIVE_STATUSES = ['pembibitan', 'pertumbuhan', 'siap_panen'];
+    const DELETED_STATUSES = ['deleted', 'dihapus', 'nonaktif', 'inactive'];
 
-    let plantsData = @json($plants ?? []);
-    let plantCharts = @json($plantCharts ?? []);
-    let growthLogs = @json($growthLogs ?? []);
-    let diagnosisData = @json($diagnosisItems ?? []);
-    let diagnosisStats = @json($diagnosisStats ?? []);
+    const isNonDeletedPlant = p => {
+        if (!p || typeof p !== 'object') return false;
+        if (p.deleted_at != null && String(p.deleted_at).trim() !== '') return false;
+        if (p.is_deleted === true || p.is_deleted === 1 || p.is_deleted === '1') return false;
+        if (p.is_active === false || p.is_active === 0 || p.is_active === '0') return false;
+        const st = String(p.status || '').toLowerCase().trim();
+        return !DELETED_STATUSES.includes(st);
+    };
+
+    const isActivePlant = p => {
+        if (!isNonDeletedPlant(p)) return false;
+        const st = String(p.status || '').toLowerCase().trim();
+        return ACTIVE_STATUSES.includes(st);
+    };
+
+    const initialDataEl = document.getElementById('monitoringInitialData');
+    const readInitialJson = (key, fallback) => {
+        const raw = initialDataEl?.dataset?.[key];
+        if (!raw) return fallback;
+        try {
+            return JSON.parse(raw);
+        } catch (_) {
+            return fallback;
+        }
+    };
+
+    let plantsData = readInitialJson('plants', []).filter(isNonDeletedPlant);
+    let plantCharts = readInitialJson('plantCharts', {});
+    let growthLogs = readInitialJson('growthLogs', []);
+    let diagnosisData = readInitialJson('diagnosisItems', []);
+    let diagnosisStats = readInitialJson('diagnosisStats', {});
     let currentTab = 'aktif';
     let currentPeriod = 'full';
     let currentPage = 1;
     const perPage = 8;
-    let toastTimer;
 
     function getAuthCookie(name) {
         const prefix = `${name}=`;
@@ -640,20 +606,6 @@
         return local.toISOString().slice(0, 16);
     }
 
-    function showToast(msg) {
-        const toast = document.getElementById('monitoringToastNotification');
-        const msgEl = document.getElementById('monitoringToastMessage');
-        if (!toast || !msgEl) return;
-        clearTimeout(toastTimer);
-        msgEl.textContent = msg;
-        toast.classList.remove('translate-y-20', 'opacity-0');
-        toast.classList.add('translate-y-0', 'opacity-100');
-        toastTimer = setTimeout(() => {
-            toast.classList.remove('translate-y-0', 'opacity-100');
-            toast.classList.add('translate-y-20', 'opacity-0');
-        }, 3000);
-    }
-
     function updateCardsAndSelectors() {
         const active = plantsData.filter(p => ACTIVE_STATUSES.includes(p.status));
         let totalLubang = 0;
@@ -696,21 +648,25 @@
             }
         });
 
+        function displayPlantLabel(p) {
+            if (!p) return 'Tanaman';
+            const nama = String(p.nama || p.nama_tanaman || '').trim();
+            if (nama) return nama;
+            const kode = String(p.kode_tanaman || '').trim();
+            return (kode && !/demo/i.test(kode)) ? kode : 'Tanaman';
+        }
+
         const setEl = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
         setEl('statBatchAktif', String(active.length));
         setEl('statBatchSub1', readyCount > 0 ? `${readyCount} Batch Siap Panen` : (minDays !== null ? `Panen ${minDays} Hari Lagi` : 'Belum Ada Jadwal'));
-        setEl('statBatchSub2', `${growthLogs.length} Log Tercatat`);
         setEl('statPopulasi', totalLubang > 0 ? new Intl.NumberFormat('id-ID').format(totalLubang) : String(active.length));
         setEl('statPopulasiUnit', totalLubang > 0 ? 'Lubang' : 'Batch');
-        setEl('statPopulasiSub1', `${active.length} Batch Beroperasi`);
-        setEl('statPopulasiSub2', Array.from(varietasSet).slice(0, 2).join(', ') || '-');
+        setEl('statPopulasiSub1', `${active.length} Batch Aktif`);
 
         const estKg = estGrams / 1000;
-        const actKg = actGrams / 1000;
         setEl('statSiapPanen', estKg >= 1000 ? formatNum(estKg / 1000, 2) : formatNum(estKg, 1));
         setEl('statSiapPanenUnit', estKg >= 1000 ? 'Ton' : 'kg');
-        setEl('statSiapPanenSub1', nearest ? nearest.kode_tanaman : '-');
-        setEl('statSiapPanenSub2', `Terukur: ${formatNum(actKg, 2)} kg`);
+        setEl('statSiapPanenSub1', nearest ? displayPlantLabel(nearest) : 'Belum ada tanaman');
 
         const totalDiag = diagnosisData.length;
         if (totalDiag > 0) {
@@ -718,71 +674,46 @@
             const pct = (healthy / totalDiag) * 100;
             setEl('statKesehatan', formatNum(pct, 1));
             setEl('statKesehatanSub1', pct >= 80 ? 'Kondisi Prima' : 'Perlu Penanganan');
-            setEl('statKesehatanSub2', `${healthy}/${totalDiag} Diagnosis Sehat`);
         } else if (measured > 0) {
             const pct = (optimal / measured) * 100;
-            const avgPh = phVals.length ? (phVals.reduce((a, b) => a + b, 0) / phVals.length).toFixed(1) : '-';
-            const avgEc = ecVals.length ? (ecVals.reduce((a, b) => a + b, 0) / ecVals.length).toFixed(2) : '-';
             setEl('statKesehatan', formatNum(pct, 1));
-            setEl('statKesehatanSub1', optimal === measured ? 'Parameter Air Optimal' : 'Cek pH / EC Nutrisi');
-            setEl('statKesehatanSub2', `pH ${avgPh} • EC ${avgEc} mS/cm`);
+            setEl('statKesehatanSub1', optimal === measured ? 'Kualitas Air Optimal' : 'Perlu Cek Air');
+        } else {
+            setEl('statKesehatan', '0.0');
+            setEl('statKesehatanSub1', 'Belum Ada Data');
         }
 
         const tabFinished = document.getElementById('tabFinished');
-        if (tabFinished) tabFinished.textContent = `Semua Log (${growthLogs.length})`;
+        if (tabFinished) tabFinished.textContent = `Semua Catatan (${growthLogs.length})`;
 
+        const activeChoices = plantsData.filter(isActivePlant);
         const populatePlantSelect = (selectEl, includeAllLabel) => {
             if (!selectEl) return;
             const cur = selectEl.value;
-            let html = includeAllLabel ? `<option value="">${esc(includeAllLabel)}</option>` : '';
-            html += plantsData.map(p => `<option value="${p.id}" ${String(p.id) === String(cur) ? 'selected' : ''}>${esc(p.kode_tanaman)}${p.varietas ? ' (' + esc(p.varietas) + ')' : ''}</option>`).join('');
+            const hasCur = activeChoices.some(p => String(p.id) === String(cur));
+            let html = includeAllLabel
+                ? `<option value="">${esc(includeAllLabel)}</option>`
+                : (activeChoices.length === 0 ? '<option value="">Belum ada tanaman aktif</option>' : '');
+            html += activeChoices.map(p => `<option value="${p.id}" ${hasCur && String(p.id) === String(cur) ? 'selected' : ''}>${esc(displayPlantLabel(p))}</option>`).join('');
             selectEl.innerHTML = html;
-            if (!includeAllLabel && !cur && plantsData.length > 0) {
-                selectEl.value = String(plantsData[0].id);
+            if (includeAllLabel) {
+                if (!hasCur) selectEl.value = '';
+            } else if ((!cur || !hasCur) && activeChoices.length > 0) {
+                selectEl.value = String(activeChoices[0].id);
             }
         };
 
         populatePlantSelect(document.getElementById('chartBedengSelect'), null);
-        populatePlantSelect(document.getElementById('bedengFilter'), 'Semua Batch Tanaman');
+        populatePlantSelect(document.getElementById('bedengFilter'), 'Semua Tanaman');
         populatePlantSelect(document.getElementById('logPlantId'), null);
     }
 
-    function renderActiveBedsGrid() {
-        const grid = document.getElementById('activeBedsGrid');
-        if (!grid) return;
-        const active = plantsData.filter(p => ACTIVE_STATUSES.includes(p.status));
-        if (active.length === 0) {
-            grid.innerHTML = '<div class="col-span-full py-6 text-center text-xs text-gray-400">Belum ada batch tanaman aktif.</div>';
-            return;
-        }
-        grid.innerHTML = active.map((p, idx) => {
-            const img = BED_IMAGES[idx % BED_IMAGES.length];
-            const d = p.hari_menuju_panen;
-            const panenBadge = d === null || d === undefined ? '-' : (d < 0 ? 'Siap Panen' : (d === 0 ? 'Hari Ini' : `${d} Hari Lagi`));
-            const latest = p.latest_growth_record || null;
-            const metricLine = latest
-                ? `<p class="text-[11px] font-medium text-emerald-700 mt-1">${formatNum(latest.tinggi_cm, 2)} cm · ${formatNum(latest.berat_gram, 2)} g</p>`
-                : '';
-            return `
-                <div onclick="selectChartPlant(${p.id})" class="group bg-white rounded-xl border border-gray-100 overflow-hidden hover:border-emerald-300 hover:shadow-md transition cursor-pointer">
-                    <div class="relative h-36 bg-gray-100 overflow-hidden">
-                        <img src="/images/beds/${img}" alt="${esc(p.kode_tanaman)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                        <span class="absolute top-2.5 right-2.5 bg-[#0e5f38]/90 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-xs">HST ${esc(p.umur_hari ?? 0)}</span>
-                    </div>
-                    <div class="p-3.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-bold text-gray-900 text-sm">${esc(p.kode_tanaman)}</span>
-                            <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full capitalize">${esc(String(p.status || 'aktif').replace(/_/g, ' '))}</span>
-                        </div>
-                        <p class="text-xs text-gray-600 mt-1">${esc(p.nama)}${p.varietas ? ' · ' + esc(p.varietas) : ''}</p>
-                        ${metricLine}
-                        <div class="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
-                            <span>Est. Panen:</span>
-                            <span class="font-medium text-gray-800">${esc(p.tanggal_panen || '-')} (${esc(panenBadge)})</span>
-                        </div>
-                    </div>
-                </div>`;
-        }).join('');
+    function displayPlantText(p) {
+        if (!p) return 'Tanaman';
+        const nama = String(p.nama || p.nama_tanaman || '').trim();
+        if (nama) return nama;
+        const kode = String(p.kode_tanaman || '').trim();
+        return (kode && !/demo/i.test(kode)) ? kode : 'Tanaman';
     }
 
     function renderSvgChartForPlant(plantId) {
@@ -791,11 +722,6 @@
         const allRecords = Array.isArray(data.records) ? data.records : [];
         const chartSeries = data.chart?.series || {};
         const idealAll = Array.isArray(chartSeries.ideal_height_cm) ? chartSeries.ideal_height_cm : [];
-
-        const descEl = document.getElementById('chartPlantDesc');
-        if (descEl && plant) {
-            descEl.textContent = `${plant.kode_tanaman} • ${plant.nama} (${plant.varietas || '-'}) — ${plant.keterangan || ''}`;
-        }
 
         let paired = allRecords.map((r, idx) => ({
             rec: r,
@@ -862,7 +788,7 @@
                     x: Number(x.toFixed(1)),
                     y: Number(y.toFixed(1)),
                     iy: iy !== null ? Number(iy.toFixed(1)) : null,
-                    label: `H-${p.rec.umur_tanaman ?? '-'}`,
+                    label: `Hari ${p.rec.umur_tanaman ?? '-'}`,
                     tinggi: p.tinggi,
                     berat: p.rec.berat_gram,
                     daun: p.rec.jumlah_daun,
@@ -891,10 +817,9 @@
         const lastRec = allRecords.length > 0 ? allRecords[allRecords.length - 1] : null;
         const meta = data.meta || {};
         const setEl = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
-        setEl('statChartHeight', lastRec && lastRec.tinggi_cm !== null ? `${formatNum(lastRec.tinggi_cm, 2)} cm (H-${lastRec.umur_tanaman ?? '-'})` : '-');
-        setEl('statChartRate', meta.tinggi_gain_cm !== undefined ? `+${formatNum(meta.tinggi_gain_cm, 2)} cm (+${formatNum(meta.avg_daily_height_growth_cm || 0, 2)} cm/hr)` : '-');
-        setEl('statChartBiomass', lastRec ? `${formatNum(lastRec.berat_gram, 2)} g (${lastRec.jumlah_daun ?? '-'} helai)` : '-');
-        setEl('statChartWater', lastRec ? `pH ${lastRec.ph_air ?? '-'} • EC ${lastRec.ec ?? '-'} mS/cm` : '-');
+        setEl('statChartHeight', lastRec && lastRec.tinggi_cm !== null ? `${formatNum(lastRec.tinggi_cm, 2)} cm (Hari ${lastRec.umur_tanaman ?? '-'})` : '-');
+        setEl('statChartBiomass', lastRec ? `${formatNum(lastRec.berat_gram, 2)} g (${lastRec.jumlah_daun ?? '-'} daun)` : '-');
+        setEl('statChartWater', lastRec ? `pH ${lastRec.ph_air ?? '-'} • EC ${lastRec.ec ?? '-'}` : '-');
     }
 
     function getFilteredLogs() {
@@ -910,7 +835,7 @@
             if (faseFilter === 'tengah' && (hst < 15 || hst > 25)) return false;
             if (faseFilter === 'panen' && hst < 26) return false;
             if (q) {
-                const hay = `${log.kode_tanaman || ''} ${log.nama_tanaman || ''} ${log.varietas || ''} ${log.catatan || ''} ${log.recorded_by_nama || ''}`.toLowerCase();
+                const hay = `${log.kode_tanaman || ''} ${log.nama_tanaman || ''} ${log.varietas || ''} ${log.catatan || ''}`.toLowerCase();
                 if (!hay.includes(q)) return false;
             }
             return true;
@@ -935,28 +860,27 @@
         const items = filtered.slice(start, start + perPage);
 
         if (items.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-gray-400 text-xs">Tidak ada log pertumbuhan yang sesuai filter.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-gray-400 text-xs">Tidak ada catatan pertumbuhan yang sesuai filter.</td></tr>';
         } else {
             tbody.innerHTML = items.map(log => `
                 <tr class="hover:bg-gray-50/70 transition group">
-                    <td class="py-4 pr-4">
-                        <div class="font-bold text-gray-900">${esc(log.kode_tanaman)} — ${esc(log.nama_tanaman)}</div>
-                        <div class="text-[11px] text-gray-400 mt-0.5">${esc(log.varietas || '-')} • ${esc(log.recorded_by_nama || 'Staf')}</div>
+                    <td class="py-4.5 pr-5 min-w-[175px]">
+                        <div class="font-bold text-gray-900 whitespace-nowrap">${esc(displayPlantText(log))}</div>
                     </td>
-                    <td class="py-4 px-4">
-                        <div class="font-medium text-gray-900">${esc(formatDateTimeId(log.tanggal_pengamatan))}</div>
-                        <div class="text-[11px] font-semibold text-emerald-600 mt-0.5">HST ${esc(log.umur_tanaman ?? '-')}</div>
+                    <td class="py-4.5 px-5 min-w-[185px]">
+                        <div class="font-medium text-gray-900 whitespace-nowrap">${esc(formatDateTimeId(log.tanggal_pengamatan))}</div>
+                        <div class="text-[11px] font-semibold text-emerald-600 mt-1 whitespace-nowrap">Hari ke-${esc(log.umur_tanaman ?? '-')}</div>
                     </td>
-                    <td class="py-4 px-4">
-                        <div class="font-bold text-emerald-700">${log.tinggi_cm !== null && log.tinggi_cm !== undefined ? formatNum(log.tinggi_cm, 2) + ' cm' : '-'} • ${log.berat_gram !== null && log.berat_gram !== undefined ? formatNum(log.berat_gram, 2) + ' g' : '-'}</div>
-                        <div class="text-[11px] text-gray-400 mt-0.5">${esc(log.jumlah_daun ?? '-')} helai daun</div>
+                    <td class="py-4.5 px-5 min-w-[195px]">
+                        <div class="font-bold text-emerald-700 whitespace-nowrap">${log.tinggi_cm !== null && log.tinggi_cm !== undefined ? formatNum(log.tinggi_cm, 2) + ' cm' : '-'} • ${log.berat_gram !== null && log.berat_gram !== undefined ? formatNum(log.berat_gram, 2) + ' g' : '-'}</div>
+                        <div class="text-[11px] text-gray-400 mt-1 whitespace-nowrap">${esc(log.jumlah_daun ?? '-')} helai daun</div>
                     </td>
-                    <td class="py-4 px-4">
-                        <div class="font-semibold text-gray-800">pH ${esc(log.ph_air ?? '-')} • EC ${esc(log.ec ?? '-')}</div>
-                        <div class="text-[11px] text-gray-400 mt-0.5">${esc(log.catatan || '-')}</div>
+                    <td class="py-4.5 px-5 min-w-[230px]">
+                        <div class="font-semibold text-gray-800 whitespace-nowrap">pH ${esc(log.ph_air ?? '-')} • EC ${esc(log.ec ?? '-')}</div>
+                        <div class="text-[11px] text-gray-400 mt-1 truncate max-w-[220px]" title="${esc(log.catatan || '-')}">${esc(log.catatan || '-')}</div>
                     </td>
-                    <td class="py-4 pl-4 text-right">
-                        <div class="inline-flex items-center gap-1.5 justify-end">
+                    <td class="py-4.5 pl-5 min-w-[125px] text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-2 justify-end">
                             <button type="button" onclick="showLogDetail(${log.id})" class="p-1.5 text-gray-400 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition cursor-pointer" title="Detail">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             </button>
@@ -972,7 +896,7 @@
             ).join('');
         }
 
-        if (infoEl) infoEl.textContent = `Menampilkan ${items.length} dari ${total} log pertumbuhan`;
+        if (infoEl) infoEl.textContent = `Menampilkan ${items.length} dari ${total} catatan pertumbuhan`;
         if (prevBtn) prevBtn.disabled = currentPage <= 1;
         if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
 
@@ -998,7 +922,7 @@
                 apiRequest('/diagnosis/history?per_page=50', { method: 'GET' }),
             ]);
             if (plRes?.ok && Array.isArray(plRes.json?.data)) {
-                plantsData = plRes.json.data;
+                plantsData = plRes.json.data.filter(isNonDeletedPlant);
             }
             if (diagRes?.ok) {
                 diagnosisData = Array.isArray(diagRes.json?.data) ? diagRes.json.data : [];
@@ -1031,23 +955,13 @@
             growthLogs = newLogs;
 
             updateCardsAndSelectors();
-            renderActiveBedsGrid();
             renderTable();
-            const selId = document.getElementById('chartBedengSelect')?.value || plantsData[0]?.id;
+            const selId = document.getElementById('chartBedengSelect')?.value || plantsData.find(isActivePlant)?.id;
             if (selId) renderSvgChartForPlant(selId);
         } catch (_) {
             // Gunakan hasil render SSR bila backend gagal dijangkau.
         }
     }
-
-    window.selectChartPlant = function (plantId) {
-        const sel = document.getElementById('chartBedengSelect');
-        if (sel) {
-            sel.value = String(plantId);
-            window.updateChartData();
-            document.getElementById('chartSection')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-    };
 
     window.updateChartData = async function () {
         const sel = document.getElementById('chartBedengSelect');
@@ -1115,8 +1029,8 @@
         btn.disabled = false;
 
         if (mode === 'tambah') {
-            document.getElementById('logModalTitle').textContent = 'Catat Log Pertumbuhan Harian';
-            btn.textContent = 'Simpan Log';
+            document.getElementById('logModalTitle').textContent = 'Catat Pertumbuhan Harian';
+            btn.textContent = 'Simpan Catatan';
             document.getElementById('editLogId').value = '';
             plantSel.disabled = false;
             const chartSel = document.getElementById('chartBedengSelect');
@@ -1132,7 +1046,7 @@
             document.getElementById('logKelembapan').value = '70';
             document.getElementById('logCatatan').value = '';
         } else {
-            document.getElementById('logModalTitle').textContent = `Edit Log HST ${log.umur_tanaman ?? ''} (${log.kode_tanaman})`;
+            document.getElementById('logModalTitle').textContent = `Edit Catatan Hari ke-${log.umur_tanaman ?? ''} (${displayPlantText(log)})`;
             btn.textContent = 'Simpan Perubahan';
             document.getElementById('editLogId').value = log.id;
             plantSel.value = String(log.plant_id);
@@ -1204,25 +1118,24 @@
             if (res.ok) {
                 await syncMonitoringFromApi();
                 window.closeLogModal();
-                showToast(mode === 'tambah' ? 'Log pertumbuhan berhasil disimpan ke database!' : 'Perubahan log pertumbuhan berhasil disimpan!');
             } else {
-                showLogModalError(extractApiError(res.json, 'Gagal menyimpan log pertumbuhan.'));
+                showLogModalError(extractApiError(res.json, 'Gagal menyimpan catatan pertumbuhan.'));
             }
         } catch (_) {
-            showLogModalError('Tidak dapat terhubung ke Backend API (port 8000).');
+            showLogModalError('Tidak dapat terhubung ke layanan server. Silakan coba lagi.');
         } finally {
             btn.disabled = false;
-            btn.textContent = mode === 'edit' ? 'Simpan Perubahan' : 'Simpan Log';
+            btn.textContent = mode === 'edit' ? 'Simpan Perubahan' : 'Simpan Catatan';
         }
     };
 
     window.showLogDetail = function (logId) {
         const log = growthLogs.find(l => Number(l.id) === Number(logId));
         if (!log) return;
-        document.getElementById('detailLogTitle').textContent = `Log ${log.kode_tanaman} (HST ${log.umur_tanaman ?? '-'})`;
+        document.getElementById('detailLogTitle').textContent = `Catatan ${displayPlantText(log)} (Hari ke-${log.umur_tanaman ?? '-'})`;
         document.getElementById('detailLogContent').innerHTML = `
             <div class="p-3 bg-gray-50 rounded-xl space-y-2">
-                <div class="flex justify-between"><span class="text-gray-500">Tanaman:</span> <span class="font-bold text-gray-900">${esc(log.nama_tanaman)} (${esc(log.varietas || '-')})</span></div>
+                <div class="flex justify-between"><span class="text-gray-500">Tanaman:</span> <span class="font-bold text-gray-900">${esc(displayPlantText(log))}</span></div>
                 <div class="flex justify-between"><span class="text-gray-500">Waktu:</span> <span class="font-medium text-gray-800">${esc(formatDateTimeId(log.tanggal_pengamatan))}</span></div>
                 <div class="flex justify-between"><span class="text-gray-500">Tinggi / Daun / Berat:</span> <span class="font-bold text-emerald-700">${formatNum(log.tinggi_cm, 2)} cm · ${esc(log.jumlah_daun ?? '-')} daun · ${formatNum(log.berat_gram, 2)} g</span></div>
                 <div class="flex justify-between"><span class="text-gray-500">pH / EC / PPM:</span> <span class="font-semibold text-gray-800">pH ${esc(log.ph_air ?? '-')} • EC ${esc(log.ec ?? '-')} (${esc(log.ppm_estimasi ?? '-')} ppm)</span></div>
@@ -1242,25 +1155,31 @@
         if (log) window.openLogModal('edit', log);
     };
 
-    window.deleteLog = async function (plantId, logId) {
-        if (!confirm('Apakah Anda yakin ingin menghapus catatan pertumbuhan ini dari database?')) return;
-        try {
-            const res = await apiRequest(`/plants/${plantId}/growth-records/${logId}`, { method: 'DELETE' });
-            if (!res) return;
-            if (res.ok) {
-                await syncMonitoringFromApi();
-                showToast('Log pertumbuhan berhasil dihapus.');
-            } else {
-                showToast(extractApiError(res.json, 'Gagal menghapus log pertumbuhan.'));
-            }
-        } catch (_) {
-            showToast('Gagal terhubung ke Backend API (port 8000).');
-        }
+    window.deleteLog = function (plantId, logId) {
+        const log = growthLogs.find(l => Number(l.id) === Number(logId));
+        const subject = log
+            ? `${displayPlantText(log)} (${formatDateTimeId(log.tanggal_pengamatan)})`
+            : 'catatan pertumbuhan ini';
+
+        window.hidaraConfirmDelete({
+            title: 'Hapus Catatan Pertumbuhan?',
+            prefix: 'Catatan pertumbuhan ',
+            subject,
+            onConfirm: async () => {
+                try {
+                    const res = await apiRequest(`/plants/${plantId}/growth-records/${logId}`, { method: 'DELETE' });
+                    if (!res) return;
+                    if (res.ok) {
+                        await syncMonitoringFromApi();
+                    }
+                } catch (_) {}
+            },
+        });
     };
 
     window.exportSummary = function () {
         const rows = [
-            ['Kode Tanaman', 'Nama', 'Varietas', 'Tanggal', 'HST', 'Tinggi (cm)', 'Daun', 'Berat (g)', 'pH', 'EC', 'Petugas', 'Catatan'],
+            ['Kode Tanaman', 'Nama', 'Varietas', 'Tanggal', 'Umur (Hari)', 'Tinggi (cm)', 'Daun', 'Berat (g)', 'pH', 'EC', 'Petugas', 'Catatan'],
             ...growthLogs.map(l => [
                 l.kode_tanaman || '',
                 l.nama_tanaman || '',
@@ -1299,11 +1218,15 @@
         });
 
         updateCardsAndSelectors();
-        renderActiveBedsGrid();
         renderTable();
-        const selId = document.getElementById('chartBedengSelect')?.value || plantsData[0]?.id;
+        const selId = document.getElementById('chartBedengSelect')?.value || plantsData.find(isActivePlant)?.id;
         if (selId) renderSvgChartForPlant(selId);
         syncMonitoringFromApi();
+        window.addEventListener('pageshow', ev => {
+            if (ev.persisted) {
+                syncMonitoringFromApi();
+            }
+        });
     });
 })();
 </script>

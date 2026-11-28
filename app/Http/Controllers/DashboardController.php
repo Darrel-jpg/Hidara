@@ -36,7 +36,7 @@ class DashboardController extends Controller
                 }
             }
         } catch (\Throwable) {
-            $apiError = 'Tidak dapat terhubung ke server Backend API untuk memuat data terbaru.';
+            $apiError = 'Tidak dapat terhubung ke layanan server untuk memuat data terbaru.';
         }
 
         $overview = [];
@@ -51,7 +51,7 @@ class DashboardController extends Controller
                 $overviewRes = BackendApi::get('/stocks/planted-overview', [], $request, $auth['token']);
                 if ($overviewRes->successful() && is_array($overviewRes->json('data'))) {
                     $overview = $overviewRes->json('data');
-                    $plants = is_array($overview['plants'] ?? null) ? $overview['plants'] : [];
+                    $plants = $this->filterNonDeletedPlants(is_array($overview['plants'] ?? null) ? $overview['plants'] : []);
                     $stockSummary = is_array($overview['stock_summary'] ?? null) ? $overview['stock_summary'] : [];
                 }
 
@@ -59,7 +59,7 @@ class DashboardController extends Controller
                 if (count($plants) === 0) {
                     $allPlantsRes = BackendApi::get('/plants', ['per_page' => 20], $request, $auth['token']);
                     if ($allPlantsRes->successful() && is_array($allPlantsRes->json('data'))) {
-                        $plants = $allPlantsRes->json('data');
+                        $plants = $this->filterNonDeletedPlants($allPlantsRes->json('data'));
                     }
                 }
 
@@ -79,7 +79,7 @@ class DashboardController extends Controller
                         : [];
                 }
             } catch (\Throwable) {
-                $apiError = 'Sebagian data dashboard gagal dimuat dari Backend API.';
+                $apiError = 'Sebagian data dasbor gagal dimuat. Silakan muat ulang halaman.';
             }
         }
 
@@ -234,8 +234,10 @@ class DashboardController extends Controller
             if ($idealVal !== null) {
                 $allVals[] = $idealVal;
             }
+            $rawLabel = trim((string) $labels[$i]);
+            $cleanLabel = preg_replace('/^(?:H-|HST\s*)(\d+)$/i', 'Hari $1', $rawLabel) ?: $rawLabel;
             $points[] = [
-                'label' => (string) $labels[$i],
+                'label' => $cleanLabel,
                 'actual' => $fVal,
                 'ideal' => $idealVal,
             ];
@@ -386,10 +388,7 @@ class DashboardController extends Controller
         }
 
         // Card 2: Tanaman Aktif
-        $varietasList = array_keys(is_array($overview['by_varietas'] ?? null) ? $overview['by_varietas'] : []);
-        $varietasText = count($varietasList) > 0
-            ? implode(', ', array_slice($varietasList, 0, 2))
-            : 'Belum ada varietas';
+        $activeSub2 = $totalBatches > 0 ? 'Terpantau aktif' : 'Belum ada tanaman';
 
         // Card 3: Ketersediaan Nutrisi & Stok
         $nutrisiItems = array_values(array_filter($stocks, fn ($s) => ($s['jenis'] ?? '') === 'nutrisi'));
@@ -411,7 +410,7 @@ class DashboardController extends Controller
         $nutrientUnit = $primaryNutrisi
             ? (($primaryNutrisi['satuan'] ?? 'unit') . ' ' . ($primaryNutrisi['nama_barang'] ?? 'Nutrisi'))
             : 'Item Nutrisi';
-        $nutrientSub1 = $lowStockCount > 0 ? "{$lowStockCount} Stok di Bawah Min" : 'Semua Stok Aman';
+        $nutrientSub1 = $lowStockCount > 0 ? "{$lowStockCount} Stok Menipis" : 'Semua Stok Aman';
         $nutrientSub2Parts = [];
         if ($secondaryNutrisi) {
             $secName = explode('(', (string) ($secondaryNutrisi['nama_barang'] ?? 'Nutrisi'))[0];
@@ -431,12 +430,12 @@ class DashboardController extends Controller
             $healthPct = round(($optimalWaterBatches / $measuredWaterBatches) * 100, 1);
             $avgPh = count($phValues) > 0 ? number_format(array_sum($phValues) / count($phValues), 1) : '-';
             $avgEc = count($ecValues) > 0 ? number_format(array_sum($ecValues) / count($ecValues), 2) : '-';
-            $healthSub1 = $optimalWaterBatches === $measuredWaterBatches ? 'Parameter Air Optimal' : 'Cek pH / EC Nutrisi';
-            $healthSub2 = "pH {$avgPh} • EC {$avgEc} mS/cm";
+            $healthSub1 = $optimalWaterBatches === $measuredWaterBatches ? 'Kualitas Air Optimal' : 'Perlu Cek Air';
+            $healthSub2 = $optimalWaterBatches === $measuredWaterBatches ? 'Kondisi air terjaga' : 'Kadar air perlu dicek';
         } else {
             $healthPct = 0.0;
             $healthSub1 = 'Belum Ada Pengamatan';
-            $healthSub2 = 'Menunggu Log / Diagnosis';
+            $healthSub2 = 'Menunggu Catatan / Diagnosis';
         }
 
         return [
@@ -446,13 +445,13 @@ class DashboardController extends Controller
                     : number_format($estimatedKg, 1, '.', ''),
                 'unit' => $estimatedKg >= 1000 ? 'Ton' : 'kg',
                 'sub1' => $harvestSub1,
-                'sub2' => 'Terukur: ' . number_format($actualKg, 2, '.', '') . ' kg',
+                'sub2' => 'Saat ini: ' . number_format($actualKg, 2, '.', '') . ' kg',
             ],
             'active' => [
                 'value' => $totalLubang > 0 ? number_format($totalLubang, 0, ',', '.') : (string) $totalBatches,
                 'unit' => $totalLubang > 0 ? 'Lubang' : 'Batch',
                 'sub1' => "{$totalBatches} Batch Aktif",
-                'sub2' => $varietasText,
+                'sub2' => $activeSub2,
             ],
             'nutrient' => [
                 'value' => $nutrientValue,

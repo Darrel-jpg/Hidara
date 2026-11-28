@@ -29,6 +29,20 @@
     $latestRecord = count($initialRecords) > 0 ? $initialRecords[count($initialRecords) - 1] : null;
     $reversedRecords = array_slice(array_reverse($initialRecords), 0, 5);
     $bedImages = ['bed_a01.jpg', 'bed_a02.jpg', 'bed_b01.jpg', 'bed_b02.jpg'];
+    $plantLabel = static function (?array $plant, int $idx = 0): string {
+        if (!$plant) {
+            return 'Tanaman';
+        }
+        $nama = trim((string) ($plant['nama'] ?? ''));
+        $kode = trim((string) ($plant['kode_tanaman'] ?? ''));
+        if ($nama !== '') {
+            return $nama;
+        }
+        if ($kode !== '' && stripos($kode, 'demo') === false) {
+            return $kode;
+        }
+        return 'Tanaman ' . ($idx + 1);
+    };
 @endphp
 
 <div class="max-w-[1400px] mx-auto space-y-6">
@@ -44,81 +58,61 @@
             <h1 class="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">
                 Selamat Datang, <span id="welcomeUsername" class="text-[#137a46]">{{ $user['username'] ?? 'owner' }}</span>
             </h1>
-            <p id="welcomeSubtitle" class="text-xs text-gray-500 mt-0.5">
-                {{ $user['nama'] ?? 'Pemilik Mitra' }} • Ringkasan data aktual budidaya selada hidroponik
-            </p>
-        </div>
-        <div class="shrink-0">
-            {{-- Unduh Ringkasan --}}
-            <button type="button"
-                    id="btnDownloadSummary"
-                    class="inline-flex items-center gap-1.5 sm:gap-2 bg-white border border-gray-200 text-gray-700 text-xs font-semibold px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg shadow-xs hover:bg-gray-50 transition active:scale-95 cursor-pointer">
-                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="7 10 12 15 17 10"/>
-                    <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
-                <span>Unduh Ringkasan</span>
-            </button>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" data-scroll-grid>
         {{-- Card 1: Estimasi Panen --}}
-        <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-5 hover:shadow-sm transition">
+        <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-3.5 sm:p-5 hover:shadow-sm transition">
             <p class="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">Estimasi Panen</p>
-            <div class="mt-2 flex items-baseline gap-1.5">
-                <span id="cardHarvestValue" class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $summaryCards['harvest']['value'] }}</span>
+            <div class="mt-1.5 sm:mt-2 flex items-baseline gap-1 sm:gap-1.5 flex-wrap">
+                <span id="cardHarvestValue" class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">{{ $summaryCards['harvest']['value'] }}</span>
                 <span id="cardHarvestUnit" class="text-xs text-gray-500">{{ $summaryCards['harvest']['unit'] }}</span>
             </div>
-            <div class="flex items-center gap-3 mt-3 flex-wrap">
+            <div class="mt-2.5 sm:mt-3">
                 <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
-                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                     <span id="cardHarvestSub1">{{ $summaryCards['harvest']['sub1'] }}</span>
                 </span>
-                <span id="cardHarvestSub2" class="text-[11px] text-gray-400">{{ $summaryCards['harvest']['sub2'] }}</span>
             </div>
         </div>
 
         {{-- Card 2: Tanaman Aktif --}}
-        <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-5 hover:shadow-sm transition">
+        <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-3.5 sm:p-5 hover:shadow-sm transition">
             <p class="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">Tanaman Aktif</p>
-            <div class="mt-2 flex items-baseline gap-1.5">
-                <span id="cardActiveValue" class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $summaryCards['active']['value'] }}</span>
+            <div class="mt-1.5 sm:mt-2 flex items-baseline gap-1 sm:gap-1.5 flex-wrap">
+                <span id="cardActiveValue" class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">{{ $summaryCards['active']['value'] }}</span>
                 <span id="cardActiveUnit" class="text-xs text-gray-500">{{ $summaryCards['active']['unit'] }}</span>
             </div>
-            <div class="flex items-center gap-3 mt-3 flex-wrap">
+            <div class="mt-2.5 sm:mt-3">
                 <span id="cardActiveSub1" class="text-[11px] font-semibold text-emerald-600">{{ $summaryCards['active']['sub1'] }}</span>
-                <span id="cardActiveSub2" class="text-[11px] text-gray-400">{{ $summaryCards['active']['sub2'] }}</span>
             </div>
         </div>
 
         {{-- Card 3: Ketersediaan Nutrisi --}}
-        <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-5 hover:shadow-sm transition">
+        <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-3.5 sm:p-5 hover:shadow-sm transition">
             <p class="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">Ketersediaan Nutrisi</p>
-            <div class="mt-2 flex items-baseline gap-1.5 flex-wrap">
-                <span id="cardNutrientValue" class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $summaryCards['nutrient']['value'] }}</span>
+            <div class="mt-1.5 sm:mt-2 flex items-baseline gap-1 sm:gap-1.5 flex-wrap">
+                <span id="cardNutrientValue" class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">{{ $summaryCards['nutrient']['value'] }}</span>
                 <span id="cardNutrientUnit" class="text-xs text-gray-500">{{ $summaryCards['nutrient']['unit'] }}</span>
             </div>
-            <div class="flex items-center gap-3 mt-3 flex-wrap">
+            <div class="mt-2.5 sm:mt-3">
                 <span id="cardNutrientSub1Wrap" class="inline-flex items-center gap-1 text-[11px] font-semibold {{ !empty($summaryCards['nutrient']['sub1_warn']) ? 'text-amber-600' : 'text-emerald-600' }}">
-                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     <span id="cardNutrientSub1">{{ $summaryCards['nutrient']['sub1'] }}</span>
                 </span>
-                <span id="cardNutrientSub2" class="text-[11px] text-gray-400">{{ $summaryCards['nutrient']['sub2'] }}</span>
             </div>
         </div>
 
         {{-- Card 4: Kesehatan Tanaman --}}
-        <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-5 hover:shadow-sm transition">
+        <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-3.5 sm:p-5 hover:shadow-sm transition">
             <p class="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">Kesehatan Tanaman</p>
-            <div class="mt-2 flex items-baseline gap-1.5">
-                <span id="cardHealthValue" class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ $summaryCards['health']['value'] }}</span>
+            <div class="mt-1.5 sm:mt-2 flex items-baseline gap-1 sm:gap-1.5 flex-wrap">
+                <span id="cardHealthValue" class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">{{ $summaryCards['health']['value'] }}</span>
                 <span id="cardHealthUnit" class="text-xs text-gray-500">{{ $summaryCards['health']['unit'] }}</span>
             </div>
-            <div class="flex items-center gap-3 mt-3 flex-wrap">
+            <div class="mt-2.5 sm:mt-3">
                 <span id="cardHealthSub1" class="text-[11px] font-semibold text-emerald-600">{{ $summaryCards['health']['sub1'] }}</span>
-                <span id="cardHealthSub2" class="text-[11px] text-gray-400">{{ $summaryCards['health']['sub2'] }}</span>
             </div>
         </div>
     </div>
@@ -126,30 +120,20 @@
     {{-- ═══════════════════════════════════════════
          Grafik & Riwayat Pertumbuhan Tanaman
     ═══════════════════════════════════════════ --}}
-    <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-4 sm:p-6">
+    <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-4 sm:p-6" data-scroll-reveal="scale">
         {{-- Section Header --}}
         <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-5">
             <div>
                 <h2 class="text-base font-bold text-gray-900">Grafik & Riwayat Pertumbuhan Tanaman</h2>
                 <p id="chartPlantSubtitle" class="text-xs text-gray-500 mt-0.5">
                     @if($firstPlant)
-                        {{ $firstPlant['kode_tanaman'] }} • {{ $firstPlant['nama'] }} ({{ $firstPlant['varietas'] ?? '-' }}) — {{ $firstPlant['keterangan'] ?? 'Monitoring pertumbuhan berkala' }}
+                        {{ $plantLabel($firstPlant, 0) }}{{ !empty($firstPlant['keterangan']) ? ' — ' . $firstPlant['keterangan'] : '' }}
                     @else
-                        Monitoring biomassa, kenaikan tinggi tajuk, dan log observasi berkala
+                        Pemantauan tinggi tanaman dan catatan lapangan berkala
                     @endif
                 </p>
             </div>
             <div class="flex items-center gap-3 flex-wrap">
-                {{-- Badge --}}
-                <span id="chartGrowthBadge" class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[11px] font-semibold px-2.5 py-1 rounded-full">
-                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-                    @if(isset($initialMeta['tinggi_gain_cm']))
-                        +{{ number_format((float) $initialMeta['tinggi_gain_cm'], 2) }} cm Total Kenaikan
-                    @else
-                        0 Data Pertumbuhan
-                    @endif
-                </span>
-
                 {{-- Pilih Tanaman / Batch Tabs --}}
                 <div class="w-full sm:w-auto overflow-x-auto no-scrollbar">
                     <div id="plantTabsContainer" class="inline-flex items-center bg-gray-50 border border-gray-200 rounded-lg p-0.5 gap-0.5 min-w-max">
@@ -157,14 +141,12 @@
                             <button type="button"
                                     class="bedeng-tab shrink-0 text-[11px] px-3 py-1.5 rounded-md transition cursor-pointer {{ $index === 0 ? 'bg-[#137a46] text-white shadow-sm font-semibold' : 'font-medium text-gray-600 hover:bg-white hover:shadow-xs' }}"
                                     data-plant-id="{{ $p['id'] }}"
-                                    data-plant-code="{{ $p['kode_tanaman'] }}"
                                     data-plant-name="{{ $p['nama'] }}"
-                                    data-plant-varietas="{{ $p['varietas'] ?? '-' }}"
                                     data-plant-ket="{{ $p['keterangan'] ?? '' }}">
-                                {{ $p['kode_tanaman'] }}{{ !empty($p['varietas']) ? ' (' . $p['varietas'] . ')' : '' }}
+                                {{ $plantLabel($p, $index) }}
                             </button>
                         @empty
-                            <span class="text-[11px] text-gray-400 px-3 py-1.5">Belum ada batch tanaman</span>
+                            <span class="text-[11px] text-gray-400 px-3 py-1.5">Belum ada tanaman</span>
                         @endforelse
                     </div>
                 </div>
@@ -177,11 +159,10 @@
             <div class="lg:col-span-2 min-w-0">
                 <div class="flex items-center gap-2 mb-3">
                     <span id="chartSeriesTitle" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
-                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                         @if($firstPlant)
-                            Tren Tinggi Tanaman {{ $firstPlant['nama'] }} — {{ $firstPlant['varietas'] ?? $firstPlant['kode_tanaman'] }} (cm)
+                            Perkembangan Tinggi {{ $plantLabel($firstPlant, 0) }} (cm)
                         @else
-                            Tren Tinggi Tanaman Selada (cm)
+                            Perkembangan Tinggi Tanaman Selada (cm)
                         @endif
                     </span>
                 </div>
@@ -251,10 +232,10 @@
                             @endif
 
                             {{-- Legend --}}
-                            <circle cx="430" cy="12" r="3.5" fill="#1a9e5f"/>
-                            <text x="438" y="15" class="text-[9px] fill-gray-500">Aktual (cm)</text>
+                            <circle cx="420" cy="12" r="3.5" fill="#1a9e5f"/>
+                            <text x="428" y="15" class="text-[9px] fill-gray-500">Tinggi Aktual</text>
                             <line x1="498" y1="12" x2="515" y2="12" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
-                            <text x="520" y="15" class="text-[9px] fill-gray-400">Ideal Referensi</text>
+                            <text x="520" y="15" class="text-[9px] fill-gray-400">Target Ideal</text>
                         </svg>
                     </div>
                 </div>
@@ -270,43 +251,36 @@
                             <span id="statAvgHeight" class="text-xl font-extrabold text-gray-900">
                                 {{ isset($initialMeta['latest_tinggi_cm']) && $initialMeta['latest_tinggi_cm'] !== null ? number_format((float) $initialMeta['latest_tinggi_cm'], 2) : '-' }}
                             </span>
-                            <span class="text-[10px] text-gray-500">cm / tanaman</span>
+                            <span class="text-[10px] text-gray-500">cm</span>
                         </div>
-                        <p id="statAvgHeightSub" class="text-[11px] font-medium text-emerald-600 mt-1.5">
-                            @if(isset($initialMeta['tinggi_gain_cm']))
-                                Gain +{{ number_format((float) $initialMeta['tinggi_gain_cm'], 2) }} cm (+{{ number_format((float) ($initialMeta['avg_daily_height_growth_cm'] ?? 0), 2) }} cm/hr)
-                            @else
-                                Belum ada catatan
-                            @endif
-                        </p>
                     </div>
                     <div class="bg-gray-50 rounded-lg p-3.5">
-                        <p class="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">Biomassa Terkini</p>
+                        <p class="text-[10px] font-semibold tracking-wider text-gray-400 uppercase">Berat Rata-rata</p>
                         <div class="mt-1.5 flex items-baseline gap-1">
                             <span id="statAvgWeight" class="text-xl font-extrabold text-gray-900">
                                 {{ isset($initialMeta['latest_berat_gram']) && $initialMeta['latest_berat_gram'] !== null ? number_format((float) $initialMeta['latest_berat_gram'], 2) : '-' }}
                             </span>
-                            <span class="text-[10px] text-gray-500">gram / tanaman</span>
+                            <span class="text-[10px] text-gray-500">gram</span>
                         </div>
                         <p id="statAvgWeightSub" class="text-[11px] font-medium text-emerald-600 mt-1.5">
                             @if($latestRecord)
-                                Daun: {{ $latestRecord['jumlah_daun'] ?? '-' }} helai • EC {{ isset($latestRecord['ec']) ? number_format((float) $latestRecord['ec'], 2) : '-' }}
+                                {{ $latestRecord['jumlah_daun'] ?? '-' }} helai daun
                             @else
-                                Belum ada pengukuran
+                                Belum ada data
                             @endif
                         </p>
                     </div>
                 </div>
 
-                {{-- Observation Log --}}
+                {{-- Catatan Lapangan --}}
                 <div class="bg-gray-50 rounded-lg p-3.5">
                     <div class="flex items-center justify-between mb-3 gap-2">
-                        <p class="text-xs font-bold text-gray-900">Log Observasi Lapangan</p>
+                        <p class="text-xs font-bold text-gray-900">Catatan Lapangan Terbaru</p>
                         <span id="obsLogLastTime" class="text-[10px] text-gray-400">
                             @if($latestRecord && !empty($latestRecord['tanggal_pengamatan']))
                                 Terakhir: {{ \Carbon\Carbon::parse($latestRecord['tanggal_pengamatan'])->format('d M Y, H:i') }}
                             @else
-                                Belum ada log
+                                Belum ada catatan
                             @endif
                         </span>
                     </div>
@@ -314,25 +288,25 @@
                         <table class="w-full text-[11px] min-w-[280px]">
                             <thead>
                                 <tr class="border-b border-gray-200">
-                                    <th class="text-left text-gray-500 font-medium pb-2 pr-2">HST</th>
+                                    <th class="text-left text-gray-500 font-medium pb-2 pr-2">Umur</th>
                                     <th class="text-left text-gray-500 font-medium pb-2 pr-2">Tinggi</th>
-                                    <th class="text-left text-gray-500 font-medium pb-2 pr-2">Parameter / Catatan</th>
+                                    <th class="text-left text-gray-500 font-medium pb-2 pr-2">Catatan</th>
                                     <th class="text-right text-gray-500 font-medium pb-2">Petugas</th>
                                 </tr>
                             </thead>
                             <tbody id="obsLogTableBody">
                                 @forelse($reversedRecords as $idx => $rec)
                                     <tr class="{{ $idx < count($reversedRecords) - 1 ? 'border-b border-gray-100' : '' }}">
-                                        <td class="py-2 pr-2 font-semibold text-gray-900">H-{{ $rec['umur_tanaman'] ?? '-' }}</td>
+                                        <td class="py-2 pr-2 font-semibold text-gray-900">Hari ke-{{ $rec['umur_tanaman'] ?? '-' }}</td>
                                         <td class="py-2 pr-2 text-gray-600">{{ isset($rec['tinggi_cm']) ? number_format((float) $rec['tinggi_cm'], 2) . ' cm' : '-' }}</td>
                                         <td class="py-2 pr-2 font-medium text-emerald-600">
-                                            {{ $rec['catatan'] ?: ('pH ' . ($rec['ph_air'] ?? '-') . ' • EC ' . ($rec['ec'] ?? '-')) }}
+                                            {{ $rec['catatan'] ?: 'Pemantauan rutin' }}
                                         </td>
                                         <td class="py-2 text-right text-gray-500">{{ $rec['recorded_by_nama'] ?? 'Petugas' }}</td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="py-4 text-center text-gray-400">Belum ada log observasi lapangan untuk batch ini.</td>
+                                        <td colspan="4" class="py-4 text-center text-gray-400">Belum ada catatan lapangan untuk tanaman ini.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -347,27 +321,25 @@
          Status Bedeng / Batch Tanaman Aktif
     ═══════════════════════════════════════════ --}}
     <div class="space-y-3 pt-1">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2" data-scroll-reveal>
             <div>
-                <h2 class="text-base font-bold text-gray-900">Status Tanaman &amp; Batch Aktif</h2>
-                <p class="text-xs text-gray-500">Ringkasan progres kultivasi dan jadwal panen langsung dari tabel <code class="text-[11px] bg-gray-100 px-1 py-0.5 rounded">plants</code></p>
+                <h2 class="text-base font-bold text-gray-900">Tanaman Aktif</h2>
             </div>
             <a href="{{ Route::has('admin.stok') ? route('admin.stok') : '/admin/stok' }}"
                class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 transition inline-flex items-center gap-1 shrink-0">
-                Kelola Stok &amp; Inventaris
+                Kelola Stok
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </a>
         </div>
 
         {{-- Plant Cards --}}
-        <div id="activePlantsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div id="activePlantsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" data-scroll-grid>
             @forelse($plants as $index => $plant)
                 @php
                     $img = $bedImages[$index % count($bedImages)];
                     $daysToHarvest = $plant['hari_menuju_panen'] ?? null;
-                    $latest = is_array($plant['latest_growth'] ?? null) ? $plant['latest_growth'] : null;
                     if ($daysToHarvest !== null && $daysToHarvest < 0) {
-                        $harvestLabel = 'Siap Panen (' . abs((int) $daysToHarvest) . ' hr lewat)';
+                        $harvestLabel = 'Siap Panen (' . abs((int) $daysToHarvest) . ' hari lewat)';
                     } elseif ($daysToHarvest === 0) {
                         $harvestLabel = 'Panen Hari Ini';
                     } elseif ($daysToHarvest !== null) {
@@ -375,59 +347,48 @@
                     } else {
                         $harvestLabel = '-';
                     }
-                    $statusText = ucfirst((string) ($plant['status'] ?? 'aktif'));
+                    $statusText = ucfirst(str_replace('_', ' ', (string) ($plant['status'] ?? 'aktif')));
                     $isPrima = ($daysToHarvest !== null && $daysToHarvest <= 7);
                 @endphp
                 <div class="bg-white rounded-xl overflow-hidden border border-gray-100 shadow-xs hover:shadow-md transition group">
-                    <div class="relative h-36 w-full overflow-hidden bg-gray-100">
-                        <img src="/images/beds/{{ $img }}" alt="{{ $plant['kode_tanaman'] }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                        <span class="absolute top-2.5 right-2.5 {{ $isPrima ? 'bg-[#137a46]' : 'bg-emerald-500' }} text-white text-[10px] font-bold px-2.5 py-1 rounded-md shadow-sm">
-                            HST {{ $plant['umur_hari'] ?? 0 }}
+                    <div class="relative h-28 sm:h-36 w-full overflow-hidden bg-gray-100">
+                        <img src="/images/beds/{{ $img }}" alt="{{ $plantLabel($plant, $index) }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <span class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 {{ $isPrima ? 'bg-[#137a46]' : 'bg-emerald-500' }} text-white text-[10px] font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md shadow-sm">
+                            {{ $plant['umur_hari'] ?? 0 }} Hari
                         </span>
                     </div>
-                    <div class="p-4">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="font-bold text-gray-900 text-sm">{{ $plant['kode_tanaman'] }}</h3>
+                    <div class="p-3 sm:p-4">
+                        <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                            <h3 class="font-bold text-gray-900 text-xs sm:text-sm">{{ $plantLabel($plant, $index) }}</h3>
                             <span class="text-[10px] font-bold {{ $isPrima ? 'text-emerald-700 bg-emerald-50' : 'text-gray-600 bg-gray-100' }} px-2 py-0.5 rounded-full">
                                 {{ $statusText }}
                             </span>
                         </div>
-                        <p class="text-xs font-medium text-gray-700 mt-1">{{ $plant['nama'] }}{{ !empty($plant['varietas']) ? ' • ' . $plant['varietas'] : '' }}</p>
-                        <p class="text-[11px] text-gray-500 mt-0.5 line-clamp-1">{{ $plant['keterangan'] ?? '-' }}</p>
 
-                        @if($latest)
-                            <p class="text-[11px] text-emerald-700 font-medium mt-2">
-                                Tinggi {{ number_format((float) ($latest['tinggi_cm'] ?? 0), 2) }} cm • {{ number_format((float) ($latest['berat_gram'] ?? 0), 2) }} g • {{ $latest['jumlah_daun'] ?? '-' }} daun
-                            </p>
-                        @else
-                            <p class="text-[11px] text-gray-400 mt-2">Belum ada catatan pertumbuhan</p>
-                        @endif
-
-                        <div class="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
-                            <span class="text-[11px] text-gray-400">Est. Panen:</span>
-                            <span class="text-[11px] font-bold text-gray-900">{{ $plant['tanggal_panen'] ?? '-' }} ({{ $harvestLabel }})</span>
+                        <div class="flex items-center justify-between gap-1 mt-2.5 sm:mt-3 pt-2 sm:pt-2.5 border-t border-gray-100">
+                            <span class="text-[10.5px] sm:text-[11px] text-gray-400">Panen</span>
+                            <span class="text-[10.5px] sm:text-[11px] font-semibold text-gray-800">{{ $harvestLabel }}</span>
                         </div>
                     </div>
                 </div>
             @empty
                 <div class="col-span-full bg-white rounded-xl border border-gray-100 p-6 text-center text-xs text-gray-500">
-                    Belum ada data tanaman pada database.
+                    Belum ada data tanaman yang tercatat.
                 </div>
             @endforelse
         </div>
     </div>
 
     {{-- ═══════════════════════════════════════════
-         Ringkasan Stok Bibit & Nutrisi (Database)
+         Ringkasan Stok Bibit & Nutrisi
     ═══════════════════════════════════════════ --}}
-    <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-4 sm:p-5">
+    <div class="bg-white rounded-xl border border-gray-100 shadow-xs p-4 sm:p-5" data-scroll-reveal>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <div>
-                <h2 class="text-sm sm:text-base font-bold text-gray-900">Ringkasan Inventaris &amp; Stok Gudang</h2>
-                <p class="text-xs text-gray-500">Status ketersediaan bibit, nutrisi, dan media tanam dari tabel <code class="text-[11px] bg-gray-100 px-1 py-0.5 rounded">inventory_items</code></p>
+                <h2 class="text-sm sm:text-base font-bold text-gray-900">Stok Gudang</h2>
             </div>
             <span id="stocksSummaryMeta" class="text-[11px] font-semibold text-gray-500">
-                Total {{ $stockSummary['total_items'] ?? count($stocks) }} item • {{ $stockSummary['low_stock_items'] ?? 0 }} di bawah minimum
+                Total {{ $stockSummary['total_items'] ?? count($stocks) }} item • {{ $stockSummary['low_stock_items'] ?? 0 }} menipis
             </span>
         </div>
 
@@ -469,7 +430,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-4 text-center text-gray-400">Belum ada data inventaris di database.</td>
+                            <td colspan="5" class="py-4 text-center text-gray-400">Belum ada data inventaris tersedia.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -477,6 +438,13 @@
         </div>
     </div>
 </div>
+
+<div id="dashboardInitialData"
+     class="hidden"
+     data-plants="{{ json_encode($plants ?? [], JSON_UNESCAPED_UNICODE) ?: '[]' }}"
+     data-stocks="{{ json_encode($stocks ?? [], JSON_UNESCAPED_UNICODE) ?: '[]' }}"
+     data-plant-details="{{ json_encode($plantDetails ?? [], JSON_UNESCAPED_UNICODE) ?: '{}' }}"
+     data-first-plant-id="{{ json_encode($firstPlantId ?? null, JSON_UNESCAPED_UNICODE) ?: 'null' }}"></div>
 @endsection
 
 @push('scripts')
@@ -488,10 +456,21 @@
     const BE_API_URL = `http://${apiHost}:8000/api/v1`;
     const BED_IMAGES = ['bed_a01.jpg', 'bed_a02.jpg', 'bed_b01.jpg', 'bed_b02.jpg'];
 
-    let cachedPlants = @json($plants);
-    let cachedStocks = @json($stocks);
-    let cachedPlantDetails = @json($plantDetails);
-    let activePlantId = @json($firstPlantId);
+    const initialDataEl = document.getElementById('dashboardInitialData');
+    const readInitialJson = (key, fallback) => {
+        const raw = initialDataEl?.dataset?.[key];
+        if (!raw) return fallback;
+        try {
+            return JSON.parse(raw);
+        } catch (_) {
+            return fallback;
+        }
+    };
+
+    let cachedPlants = readInitialJson('plants', []);
+    let cachedStocks = readInitialJson('stocks', []);
+    let cachedPlantDetails = readInitialJson('plantDetails', {});
+    let activePlantId = readInitialJson('firstPlantId', null);
 
     function getAuthCookie(name) {
         const prefix = `${name}=`;
@@ -581,7 +560,8 @@
             if (idealVal !== null && Number.isFinite(idealVal)) {
                 allVals.push(idealVal);
             }
-            pts.push({ label: String(labels[i]), actual: val, ideal: idealVal });
+            const rawLbl = String(labels[i] || '').replace(/^(?:H-|HST\s*)(\d+)$/i, 'Hari $1');
+            pts.push({ label: rawLbl, actual: val, ideal: idealVal });
         }
 
         const maxVal = Math.max(...allVals);
@@ -681,29 +661,28 @@
         }
     }
 
+    function displayPlantName(plant) {
+        if (!plant) return 'Tanaman';
+        if (plant.nama && String(plant.nama).trim() !== '') return String(plant.nama).trim();
+        const kode = String(plant.kode_tanaman || '').trim();
+        return kode && !/demo/i.test(kode) ? kode : 'Tanaman';
+    }
+
     function renderPlantSection(plant, records, meta, chart) {
         const subtitleEl = document.getElementById('chartPlantSubtitle');
         const seriesTitleEl = document.getElementById('chartSeriesTitle');
-        const badgeEl = document.getElementById('chartGrowthBadge');
         const statHeightEl = document.getElementById('statAvgHeight');
-        const statHeightSubEl = document.getElementById('statAvgHeightSub');
         const statWeightEl = document.getElementById('statAvgWeight');
         const statWeightSubEl = document.getElementById('statAvgWeightSub');
         const lastTimeEl = document.getElementById('obsLogLastTime');
         const tbodyEl = document.getElementById('obsLogTableBody');
 
+        const pName = displayPlantName(plant);
         if (plant && subtitleEl) {
-            subtitleEl.textContent = `${plant.kode_tanaman} • ${plant.nama} (${plant.varietas || '-'}) — ${plant.keterangan || 'Monitoring pertumbuhan berkala'}`;
+            subtitleEl.textContent = plant.keterangan ? `${pName} — ${plant.keterangan}` : pName;
         }
         if (plant && seriesTitleEl) {
-            seriesTitleEl.innerHTML = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Tren Tinggi Tanaman ${escHtml(plant.nama)} — ${escHtml(plant.varietas || plant.kode_tanaman)} (cm)`;
-        }
-
-        if (badgeEl) {
-            const gain = meta?.tinggi_gain_cm !== undefined && meta?.tinggi_gain_cm !== null
-                ? `+${formatNum(meta.tinggi_gain_cm, 2)} cm Total Kenaikan`
-                : '0 Data Pertumbuhan';
-            badgeEl.innerHTML = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg> ${escHtml(gain)}`;
+            seriesTitleEl.textContent = `Perkembangan Tinggi ${pName} (cm)`;
         }
 
         const safeRecords = Array.isArray(records) ? records : [];
@@ -714,11 +693,6 @@
                 ? formatNum(meta.latest_tinggi_cm, 2)
                 : '-';
         }
-        if (statHeightSubEl) {
-            statHeightSubEl.textContent = meta?.tinggi_gain_cm !== undefined
-                ? `Gain +${formatNum(meta.tinggi_gain_cm, 2)} cm (+${formatNum(meta.avg_daily_height_growth_cm || 0, 2)} cm/hr)`
-                : 'Belum ada catatan';
-        }
         if (statWeightEl) {
             statWeightEl.textContent = meta?.latest_berat_gram !== null && meta?.latest_berat_gram !== undefined
                 ? formatNum(meta.latest_berat_gram, 2)
@@ -726,25 +700,25 @@
         }
         if (statWeightSubEl) {
             statWeightSubEl.textContent = latestRec
-                ? `Daun: ${latestRec.jumlah_daun ?? '-'} helai • EC ${latestRec.ec !== null && latestRec.ec !== undefined ? formatNum(latestRec.ec, 2) : '-'}`
-                : 'Belum ada pengukuran';
+                ? `${latestRec.jumlah_daun ?? '-'} helai daun`
+                : 'Belum ada data';
         }
         if (lastTimeEl) {
             lastTimeEl.textContent = latestRec?.tanggal_pengamatan
                 ? `Terakhir: ${formatDateTimeId(latestRec.tanggal_pengamatan)}`
-                : 'Belum ada log';
+                : 'Belum ada catatan';
         }
 
         if (tbodyEl) {
             const latestFive = [...safeRecords].reverse().slice(0, 5);
             if (latestFive.length === 0) {
-                tbodyEl.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-gray-400">Belum ada log observasi lapangan untuk batch ini.</td></tr>';
+                tbodyEl.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-gray-400">Belum ada catatan lapangan untuk tanaman ini.</td></tr>';
             } else {
                 tbodyEl.innerHTML = latestFive.map((r, idx) => {
                     const borderCls = idx < latestFive.length - 1 ? 'border-b border-gray-100' : '';
-                    const note = r.catatan || `pH ${r.ph_air ?? '-'} • EC ${r.ec ?? '-'}`;
+                    const note = r.catatan || 'Pemantauan rutin';
                     return `<tr class="${borderCls}">
-                        <td class="py-2 pr-2 font-semibold text-gray-900">H-${escHtml(r.umur_tanaman ?? '-')}</td>
+                        <td class="py-2 pr-2 font-semibold text-gray-900">Hari ke-${escHtml(r.umur_tanaman ?? '-')}</td>
                         <td class="py-2 pr-2 text-gray-600">${r.tinggi_cm !== null && r.tinggi_cm !== undefined ? escHtml(formatNum(r.tinggi_cm, 2)) + ' cm' : '-'}</td>
                         <td class="py-2 pr-2 font-medium text-emerald-600">${escHtml(note)}</td>
                         <td class="py-2 text-right text-gray-500">${escHtml(r.recorded_by_nama || 'Petugas')}</td>
@@ -860,40 +834,27 @@
         } else {
             setEl('cardHarvestSub1', 'Belum Ada Jadwal');
         }
-        setEl('cardHarvestSub2', `Terukur: ${formatNum(actKg, 2)} kg`);
 
-        const varietasKeys = Object.keys(overview?.by_varietas || {});
         setEl('cardActiveValue', totalLubang > 0 ? formatQtyId(totalLubang) : String(plants.length));
         setEl('cardActiveUnit', totalLubang > 0 ? 'Lubang' : 'Batch');
         setEl('cardActiveSub1', `${plants.length} Batch Aktif`);
-        setEl('cardActiveSub2', varietasKeys.length > 0 ? varietasKeys.slice(0, 2).join(', ') : 'Belum ada varietas');
 
         const nutrisiItems = (stocks || []).filter(s => s.jenis === 'nutrisi').sort((a, b) => {
             const aAb = String(a.nama_barang || '').toLowerCase().includes('ab mix') ? 0 : 1;
             const bAb = String(b.nama_barang || '').toLowerCase().includes('ab mix') ? 0 : 1;
             return aAb - bAb;
         });
-        const bibitItems = (stocks || []).filter(s => s.jenis === 'bibit');
         const primaryNut = nutrisiItems[0] || null;
-        const secondaryNut = nutrisiItems[1] || null;
-        const totalBibit = bibitItems.reduce((acc, s) => acc + Number(s.jumlah_stok || 0), 0);
         const lowCount = Number(stockSummary?.low_stock_items || 0);
 
         setEl('cardNutrientValue', primaryNut ? formatQtyId(primaryNut.jumlah_stok) : '0');
         setEl('cardNutrientUnit', primaryNut ? `${primaryNut.satuan} ${primaryNut.nama_barang}` : 'Item Nutrisi');
-        setEl('cardNutrientSub1', lowCount > 0 ? `${lowCount} Stok di Bawah Min` : 'Semua Stok Aman');
+        setEl('cardNutrientSub1', lowCount > 0 ? `${lowCount} Stok Menipis` : 'Semua Stok Aman');
         const sub1Wrap = document.getElementById('cardNutrientSub1Wrap');
         if (sub1Wrap) {
             sub1Wrap.classList.toggle('text-amber-600', lowCount > 0);
             sub1Wrap.classList.toggle('text-emerald-600', lowCount === 0);
         }
-        const nutParts = [];
-        if (secondaryNut) {
-            const shortName = String(secondaryNut.nama_barang || 'Nutrisi').split('(')[0].trim();
-            nutParts.push(`${shortName}: ${formatQtyId(secondaryNut.jumlah_stok)} ${secondaryNut.satuan}`);
-        }
-        nutParts.push(`Bibit: ${formatQtyId(totalBibit)} biji`);
-        setEl('cardNutrientSub2', nutParts.join(' • '));
 
         const totalDiag = Array.isArray(diagItems) ? diagItems.length : 0;
         if (totalDiag > 0) {
@@ -901,14 +862,10 @@
             const pct = (healthyCount / totalDiag) * 100;
             setEl('cardHealthValue', formatNum(pct, 1));
             setEl('cardHealthSub1', pct >= 80 ? 'Kondisi Prima' : 'Perlu Penanganan');
-            setEl('cardHealthSub2', `${healthyCount}/${totalDiag} Diagnosis Sehat`);
         } else if (measuredBatches > 0) {
             const pct = (optimalBatches / measuredBatches) * 100;
-            const avgPh = phVals.length ? (phVals.reduce((a, b) => a + b, 0) / phVals.length).toFixed(1) : '-';
-            const avgEc = ecVals.length ? (ecVals.reduce((a, b) => a + b, 0) / ecVals.length).toFixed(2) : '-';
             setEl('cardHealthValue', formatNum(pct, 1));
-            setEl('cardHealthSub1', optimalBatches === measuredBatches ? 'Parameter Air Optimal' : 'Cek pH / EC Nutrisi');
-            setEl('cardHealthSub2', `pH ${avgPh} • EC ${avgEc} mS/cm`);
+            setEl('cardHealthSub1', optimalBatches === measuredBatches ? 'Kualitas Air Optimal' : 'Perlu Cek Air');
         }
     }
 
@@ -916,11 +873,11 @@
         const metaEl = document.getElementById('stocksSummaryMeta');
         const tbodyEl = document.getElementById('stocksTableBody');
         if (metaEl) {
-            metaEl.textContent = `Total ${stockSummary?.total_items ?? stocks.length} item • ${stockSummary?.low_stock_items ?? 0} di bawah minimum`;
+            metaEl.textContent = `Total ${stockSummary?.total_items ?? stocks.length} item • ${stockSummary?.low_stock_items ?? 0} menipis`;
         }
         if (!tbodyEl) return;
         if (!Array.isArray(stocks) || stocks.length === 0) {
-            tbodyEl.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-gray-400">Belum ada data inventaris di database.</td></tr>';
+            tbodyEl.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-gray-400">Belum ada data inventaris tersedia.</td></tr>';
             return;
         }
         tbodyEl.innerHTML = stocks.map((item, idx) => {
@@ -953,9 +910,7 @@
             if (meRes?.ok && meRes.json?.data) {
                 const me = meRes.json.data;
                 const userEl = document.getElementById('welcomeUsername');
-                const subEl = document.getElementById('welcomeSubtitle');
                 if (userEl && me.username) userEl.textContent = me.username;
-                if (subEl && me.nama) subEl.textContent = `${me.nama} • Ringkasan data aktual budidaya selada hidroponik`;
             }
 
             const overview = overviewRes?.ok ? (overviewRes.json?.data || {}) : {};
@@ -989,9 +944,9 @@
                 ['Kategori', 'Kode/Nama', 'Detail', 'Status/Nilai'],
                 ...(cachedPlants || []).map(p => [
                     'Tanaman',
-                    p.kode_tanaman || '-',
-                    `${p.nama || ''} (${p.varietas || '-'}) - ${p.keterangan || ''}`,
-                    `HST ${p.umur_hari ?? 0} | Panen ${p.tanggal_panen || '-'} | Tinggi ${p.latest_growth?.tinggi_cm ?? '-'} cm`,
+                    displayPlantName(p),
+                    p.keterangan || '-',
+                    `Umur ${p.umur_hari ?? 0} hari | Panen ${p.tanggal_panen || '-'} | Tinggi ${p.latest_growth?.tinggi_cm ?? '-'} cm`,
                 ]),
                 ...(cachedStocks || []).map(s => [
                     `Stok (${s.jenis || '-'})`,

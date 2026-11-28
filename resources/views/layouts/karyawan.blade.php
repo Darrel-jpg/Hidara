@@ -11,9 +11,22 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('layouts.vt-head')
+    <script type="speculationrules">
+        {
+            "prefetch": [
+                {
+                    "where": { "href_matches": "/karyawan/*" },
+                    "eagerness": "moderate"
+                }
+            ]
+        }
+    </script>
 </head>
 <body class="h-screen overflow-hidden font-sans antialiased text-gray-900 bg-[#f8fafc]">
-    <div class="flex h-screen overflow-hidden relative">
+    @include('layouts.transition-curtain')
+
+    <div id="appShell" class="app-shell relative z-10 flex h-screen overflow-hidden bg-[#f8fafc]">
         {{-- Mobile Backdrop --}}
         <div id="sidebarBackdrop"
              class="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity duration-300 opacity-0 cursor-pointer"
@@ -23,9 +36,10 @@
         @include('layouts.sidebar-karyawan', ['active' => $active ?? 'tanaman'])
 
         {{-- Main Area with Top Header on Mobile --}}
-        <div class="flex-1 flex flex-col h-screen overflow-hidden min-w-0">
+        <div class="flex-1 flex flex-col h-screen overflow-hidden min-w-0 relative">
+            <div id="hidaraScrollProgress" class="hidara-scroll-progress" aria-hidden="true"><span></span></div>
             {{-- Mobile Top Bar --}}
-            <header class="lg:hidden bg-white/95 backdrop-blur border-b border-gray-100 px-4 py-3 flex items-center justify-between shrink-0 z-20">
+            <header id="mobileTopBar" class="lg:hidden bg-white/95 backdrop-blur border-b border-gray-100 px-4 py-3 flex items-center justify-between shrink-0 z-20">
                 <div class="flex items-center gap-3">
                     <button type="button"
                             id="sidebarToggleBtn"
@@ -49,11 +63,20 @@
             </header>
 
             {{-- Main Page Content --}}
-            <main class="flex-1 h-full overflow-y-auto px-4 py-5 sm:px-6 md:px-8 lg:px-10 md:py-8 overscroll-contain">
+            <main id="appMain" class="app-main flex-1 h-full overflow-y-auto bg-[#f8fafc] px-4 py-5 sm:px-6 md:px-8 lg:px-10 md:py-8 overscroll-contain">
                 @yield('content')
             </main>
+
+            <button type="button" id="hidaraScrollTopBtn" class="hidara-scroll-top" aria-label="Kembali ke atas" title="Kembali ke atas">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+                </svg>
+            </button>
         </div>
     </div>
+
+    @include('layouts.logout-modal')
+    @include('layouts.delete-modal')
 
     <script>
     document.addEventListener('DOMContentLoaded', function () {
