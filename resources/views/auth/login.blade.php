@@ -15,7 +15,7 @@
     @include('layouts.transition-curtain')
 
     <div id="loginPageShell" class="login-page-shell min-h-screen relative overflow-hidden bg-[#f0faf5]">
-    {{-- ── Background Canvas ── --}}
+    {{-- Background Canvas --}}
     <div id="bgCanvas" class="absolute inset-0 overflow-hidden z-0" aria-hidden="true">
 
         {{-- Grid --}}
@@ -48,7 +48,7 @@
         </div>
     </div>
 
-    {{-- ── Page ── --}}
+    {{-- Page --}}
     <main class="relative z-10 min-h-screen flex items-center justify-center px-4 sm:px-6 py-6 sm:py-8">
         <div class="relative w-full max-w-sm text-center animate-[cardEntrance_0.6s_cubic-bezier(0.34,1.56,0.64,1)_both]">
 
